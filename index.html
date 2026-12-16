@@ -12,6 +12,16 @@
 @font-face{font-family:Digits;font-weight:700;src:local('Arial Bold'),local('Helvetica Bold'),local('Liberation Sans Bold'),local('Roboto Bold'),local('DejaVu Sans Bold');unicode-range:U+30-39}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#1e1e26;--rail:#17171e;--sheet:#25252f;--ink:#dcddE4;--mut:#b3b4c1;--line:#3a3a48;--ui:#5fd38d;--on-ui:#0b2415;--tint:#24342f;--lang:#5fd38d;--warn:#e8b45a;color-scheme:dark}}
 :root[data-theme=dark]{--paper:#1e1e26;--rail:#17171e;--sheet:#25252f;--ink:#dcddE4;--mut:#b3b4c1;--line:#3a3a48;--ui:#5fd38d;--on-ui:#0b2415;--tint:#24342f;--lang:#5fd38d;--warn:#e8b45a;color-scheme:dark}
+/* accent colours, unlocked by Kronglang 2 */
+:root[data-accent=pink]{--ui:#b8236b;--lang:#b8236b;--tint:#fbe6f0;--on-ui:#fff}
+:root[data-accent=blue]{--ui:#1f5fbf;--lang:#1f5fbf;--tint:#e4edfb;--on-ui:#fff}
+:root[data-accent=orange]{--ui:#a84e00;--lang:#a84e00;--tint:#fcebd9;--on-ui:#fff}
+:root[data-accent=pink][data-theme=dark]{--ui:#f58ac0;--lang:#f58ac0;--on-ui:#3a0820;--tint:#3a2530}
+@media(prefers-color-scheme:dark){:root[data-accent=pink]:not([data-theme=light]){--ui:#f58ac0;--lang:#f58ac0;--on-ui:#3a0820;--tint:#3a2530}}
+:root[data-accent=blue][data-theme=dark]{--ui:#74a9f5;--lang:#74a9f5;--on-ui:#08203f;--tint:#232f42}
+@media(prefers-color-scheme:dark){:root[data-accent=blue]:not([data-theme=light]){--ui:#74a9f5;--lang:#74a9f5;--on-ui:#08203f;--tint:#232f42}}
+:root[data-accent=orange][data-theme=dark]{--ui:#f5a05a;--lang:#f5a05a;--on-ui:#3a1c00;--tint:#3a2e22}
+@media(prefers-color-scheme:dark){:root[data-accent=orange]:not([data-theme=light]){--ui:#f5a05a;--lang:#f5a05a;--on-ui:#3a1c00;--tint:#3a2e22}}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);display:grid;grid-template:minmax(0,1fr) auto/14.5rem minmax(0,1fr);height:100dvh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.2}
@@ -174,12 +184,20 @@ nav button i svg{width:1.05rem;height:1.05rem;vertical-align:-.18rem;fill:none;s
 #game output{font-size:1.6rem;font-weight:700}#game p{margin:0;color:var(--mut)}
 #glyph{align-self:center;width:8rem;height:8rem;border-radius:50%;font:900 4rem Georgia,serif;touch-action:manipulation}
 #game [aria-disabled=true]{opacity:.5}
+#gword{min-height:3.6rem;display:flex;flex-direction:column;justify-content:center}#gword b{font:700 1.7rem var(--serif);color:var(--lang)}#gword small{color:var(--mut)}
+#game button[data-buy="4"]{border:2px dashed var(--ui);font-weight:600}#game button.owned{border-style:solid;background:var(--tint);opacity:1}
+#logo{position:relative}html[data-crown] #logo{padding-top:1.1rem}
+html[data-crown] #logo::before{content:"";position:absolute;left:-.05rem;top:.05rem;width:1.7rem;height:1.15rem;background:var(--ui);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 22'%3E%3Cpath d='M3 19L1.5 5l8 7L16 2l6.5 10 8-7L29 19z' fill='%23000'/%3E%3Ccircle cx='1.5' cy='5' r='2' fill='%23000'/%3E%3Ccircle cx='16' cy='2.5' r='2' fill='%23000'/%3E%3Ccircle cx='30.5' cy='5' r='2' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 22'%3E%3Cpath d='M3 19L1.5 5l8 7L16 2l6.5 10 8-7L29 19z' fill='%23000'/%3E%3Ccircle cx='1.5' cy='5' r='2' fill='%23000'/%3E%3Ccircle cx='16' cy='2.5' r='2' fill='%23000'/%3E%3Ccircle cx='30.5' cy='5' r='2' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 .6px var(--ink));rotate:-14deg;pointer-events:none}
+#accrow{display:grid;gap:.2rem;padding:.35rem .5rem;border-radius:8px}#accrow small{color:var(--mut);line-height:1.3}#accrow[hidden]{display:none}
+#accrow.fresh{animation:fresh2 2.4s ease-out}@keyframes fresh2{0%,60%{background:var(--tint);box-shadow:0 0 0 2px var(--ui)}100%{background:none;box-shadow:0 0 0 0 transparent}}
+#logo.cbonk::before{animation:bonk .65s cubic-bezier(.3,1.5,.5,1) var(--cd,0s)}
+@media(prefers-reduced-motion:reduce){#logo.cbonk::before,#accrow.fresh{animation:none}}
 [data-say]:disabled{opacity:.3;cursor:not-allowed}
 </style></head><body>
 <aside><div class="brand"><button id="logo" type="button" aria-label="Kronglang" title="Kronglang"><span style="--s:2.3rem;--r:-10deg;--y:0px">K</span><span style="--s:1.6rem;--r:8deg;--y:-2px">r</span><span style="--s:1.85rem;--r:-5deg;--y:2px">o</span><span style="--s:1.5rem;--r:11deg;--y:-1px">n</span><span style="--s:1.95rem;--r:-8deg;--y:3px">g</span><span style="--s:1.6rem;--r:6deg;--y:-3px">l</span><span style="--s:1.8rem;--r:-11deg;--y:1px">a</span><span style="--s:1.5rem;--r:7deg;--y:-2px">n</span><span style="--s:2.05rem;--r:9deg;--y:2px">g</span></button><button id="menu" aria-expanded="false">Menu</button></div>
 <div id="drawer"><select id="pick" aria-label="Language"></select><button id="save" class="main" data-do="savelang"></button><nav id="nav" aria-label="Sections"></nav>
 <div id="tail"><div id="search"><div id="res"></div><input id="q" type="search" placeholder="Find a setting" aria-label="Search settings"></div>
-<details><summary>Voice and display</summary><select id="voice" aria-label="Voice for the play buttons"></select><button id="theme" aria-label="Switch between light and dark mode"></button></details></div></div></aside>
+<details><summary>Voice and display</summary><select id="voice" aria-label="Voice for the play buttons"></select><button id="theme" aria-label="Switch between light and dark mode"></button><label id="accrow" hidden>Accent colour <select id="accent"><option value="">Green</option><option value="pink">Pink</option><option value="blue">Blue</option><option value="orange">Orange</option></select><small>Unlocked by winning the word clicker (Kronglang 2).</small></label></details></div></div></aside>
 <main><article id="page"></article></main><section id="pv" aria-label="Live preview"></section>
 <script>
 const $=id=>document.getElementById(id),R=a=>a[Math.random()*a.length|0],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1414,24 +1432,58 @@ function sayRec(text){recording?.pause();const f=REC[untie(text)];const fallback
  a.play().catch(e=>{if(e.name!='AbortError'&&recording==a)fallback()})}
 /* easter egg: the logo is a xylophone */
 let logoClicks=0;
-$('logo').onclick=e=>{e.stopPropagation();if(++logoClicks>=5)setTimeout(openGame,logoClicks==5?1300:600);ac||=new AudioContext();ac.resume();
- [...$('logo').children].forEach((bar,i)=>{const at=i*.09,f=523.25*2**([0,2,4,5,7,9,11,12,16][i]/12),t=ac.currentTime+.03+at;
-  [[1,.22,.5],[3,.07,.15]].forEach(([m,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)});
-  bar.classList.remove('bonk');void bar.offsetWidth;bar.style.animationDelay=at+'s';bar.classList.add('bonk')})};
-/* second easter egg: word clicker, kept until the page is reloaded */
-const game={words:0,per:1,auto:0,own:[0,0,0,0]};
-const SHOP=[['Sharper quill','+1 per click',15,1,0],['Sleepy scribe','+1 per second',50,0,1],['Echo cave','+8 per second',400,0,8],['Tower of Babel','+50 per second',3000,0,50]];
+const TONES=[{base:523.25,steps:[0,2,4,5,7,9,11,12,16],type:'sine',over:[[1,.22,.5],[3,.07,.15]]},
+ {base:392,steps:[0,2,3,5,7,8,10,12,15],type:'triangle',over:[[1,.26,.6],[2,.08,.3]]},
+ {base:659.25,steps:[0,2,4,7,9,12,14,16,19],type:'sine',over:[[1,.18,.7],[2.76,.08,.35],[5.4,.03,.12]]}];
+$('logo').onclick=e=>{e.stopPropagation();const tone=TONES[logoClicks%3];if(++logoClicks>=5)setTimeout(openGame,logoClicks==5?1300:600);ac||=new AudioContext();ac.resume();
+ const L9=$('logo'),delay=i=>i*.09;
+ [...L9.children].forEach((bar,i)=>{const at=delay(i),f=tone.base*2**(tone.steps[i]/12),t=ac.currentTime+.03+at;
+  tone.over.forEach(([m,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tone.type;o.frequency.value=f*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)});
+  bar.classList.remove('bonk');void bar.offsetWidth;bar.style.animationDelay=at+'s';bar.classList.add('bonk')});
+ /* the crown rides on the K, so it bonks with it */
+ L9.classList.remove('cbonk');void L9.offsetWidth;L9.style.setProperty('--cd',delay(0)+'s');L9.classList.add('cbonk')};
+/* second easter egg: word clicker. Progress is saved, and so is buying Kronglang 2 */
+const game={words:0,per:1,auto:0,own:[0,0,0,0],k2:0};
+try{const g=JSON.parse(localStorage.getItem('kronglang-game')||'null');if(g&&typeof g=='object'){game.words=+g.words||0;game.per=+g.per||1;game.auto=+g.auto||0;if(Array.isArray(g.own))game.own=[0,1,2,3].map(i=>+g.own[i]||0);game.k2=g.k2?1:0}}catch(e){}
+const saveGame=()=>{try{localStorage.setItem('kronglang-game',JSON.stringify(game))}catch(e){}};
+addEventListener('pagehide',saveGame);
+/* what Kronglang 2 unlocks: a crown on the logo and a choice of accent colour */
+const ACCENTS=['','pink','blue','orange'];
+function setAccent(v,keep){v=ACCENTS.includes(v)?v:'';if(v)document.documentElement.dataset.accent=v;else delete document.documentElement.dataset.accent;$('accent').value=v;if(!keep)try{localStorage.setItem('kronglang-accent',v)}catch(e){}}
+function applyK2(fresh){if(!game.k2){delete document.documentElement.dataset.crown;delete document.documentElement.dataset.accent;$('accrow').hidden=true;return}
+ document.documentElement.dataset.crown='';$('accrow').hidden=false;let a='';try{a=localStorage.getItem('kronglang-accent')||''}catch(e){}setAccent(a,1);
+ if(fresh){const r=$('accrow');r.closest('details').open=true;r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh')}}
+function unlockK2(){if(game.k2)return;game.k2=1;applyK2(1);saveGame();const g=$('gword');if(g)g.innerHTML='<b>Kronglang 2 unlocked!</b><small>Crown on the logo, accent colours under Voice and display</small>';gameDraw();$('logo').animate?.([{scale:1.3},{scale:1}],600)}
+$('accent').onchange=e=>setAccent(e.target.value);
+/* the Konami code (arrow keys or WASD, then B and A) unlocks Kronglang 2 for free */
+const KONAMI=['U','U','D','D','L','R','L','R','B','A'],KEYTOK={arrowup:['U'],w:['U'],arrowdown:['D'],s:['D'],arrowleft:['L'],a:['L','A'],arrowright:['R'],d:['R'],b:['B']};
+let konami=0;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ const t=KEYTOK[e.key.toLowerCase()];if(!t){konami=0;return}
+ konami=t.includes(KONAMI[konami])?konami+1:t.includes(KONAMI[0])?1:0;
+ if(konami==KONAMI.length){konami=0;unlockK2()}});
+applyK2();
+const SHOP=[['Sharper quill','+1 per click',15,1,0],['Sleepy scribe','+1 per second',50,0,1],['Echo cave','+8 per second',400,0,8],['Tower of Babel','+50 per second',3000,0,50]],K2COST=10000;
 const price=i=>Math.ceil(SHOP[i][2]*1.15**game.own[i]);
+/* a short word (one or two syllables) from the language you are building */
+function shortWord(){const l=L(),keys=allKeys(l);let w,en;
+ for(let t=0;t<40&&keys.length;t++){en=R(keys);const x=word(l,en);if(x.p.length&&x.p.length<=2){w=x;break}}
+ if(!w){en=R(SMALL);w=word(l,en)}
+ return{en,w,l}}
 function gameDraw(){const d=$('game');if(!d)return;d.querySelector('output').textContent=Math.floor(game.words).toLocaleString()+' words';d.querySelector('p').textContent=game.per+' per click, '+game.auto+' per second';
- d.querySelectorAll('[data-buy]').forEach(b=>{const i=+b.dataset.buy;b.textContent=`${SHOP[i][0]} (${game.own[i]}): ${SHOP[i][1]}, costs ${price(i).toLocaleString()}`;b.setAttribute('aria-disabled',game.words<price(i))})}
+ d.querySelectorAll('[data-buy]').forEach(b=>{const i=+b.dataset.buy;
+  if(i==4){b.textContent=game.k2?'Kronglang 2 (owned)':`Kronglang 2, costs ${K2COST.toLocaleString()}`;b.classList.toggle('owned',!!game.k2);b.setAttribute('aria-disabled',game.k2?'true':String(game.words<K2COST));return}
+  b.textContent=`${SHOP[i][0]} (${game.own[i]}): ${SHOP[i][1]}, costs ${price(i).toLocaleString()}`;b.setAttribute('aria-disabled',game.words<price(i))})}
 function openGame(){let d=$('game');if(!d){d=document.createElement('dialog');d.id='game';d.setAttribute('aria-label','Word clicker');
-  d.innerHTML='<output></output><p></p><button type="button" id="glyph" aria-label="Make a word">ŋ</button>'+SHOP.map((x,i)=>`<button type="button" data-buy="${i}"></button>`).join('')+'<button type="button" data-x>Close</button>';
+  d.innerHTML='<output></output><p></p><button type="button" id="glyph" aria-label="Make a word">ŋ</button><div id="gword" aria-live="polite"><small>Tap the glyph to coin a word</small></div>'+[0,1,2,3,4].map(i=>`<button type="button" data-buy="${i}"></button>`).join('')+'<button type="button" data-x>Close</button>';
   document.body.appendChild(d);
   d.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
-   if(b.id=='glyph'){game.words+=game.per;const g=[...'ŋʃθæɣʒøɬʘ'];b.textContent=g[Math.random()*g.length|0];b.animate?.([{scale:.85},{scale:1}],150)}
-   else if(b.dataset.buy){const i=+b.dataset.buy,c=price(i);if(game.words<c)return;game.words-=c;game.own[i]++;game.per+=SHOP[i][3];game.auto+=SHOP[i][4]}
+   if(b.id=='glyph'){game.words+=game.per;const g=[...'ŋʃθæɣʒøɬʘ'];b.textContent=g[Math.random()*g.length|0];b.animate?.([{scale:.85},{scale:1}],150);
+    try{const{en,w,l}=shortWord(),sp=spell(l,w),ip=ipa(l,w);$('gword').innerHTML=`<b>${esc(sp)}</b><small>/${esc(ip)}/ · ${esc(en)}</small>`;speak(ip)}catch(err){}}
+   else if(b.dataset.buy=='4'){if(game.k2||game.words<K2COST)return;game.words-=K2COST;unlockK2()}
+   else if(b.dataset.buy){const i=+b.dataset.buy,c=price(i);if(game.words<c)return;game.words-=c;game.own[i]++;game.per+=SHOP[i][3];game.auto+=SHOP[i][4];saveGame()}
    else return d.close();gameDraw()};
-  setInterval(()=>{game.words+=game.auto/5;gameDraw()},200)}
+  setInterval(()=>{game.words+=game.auto/5;gameDraw()},200);setInterval(saveGame,3000)}
  if(!d.open)d.showModal();gameDraw()}
 const play=buf=>{try{playing?.stop()}catch(e){}playing=ac.createBufferSource();playing.buffer=buf;playing.connect(ac.destination);playing.start()};
 

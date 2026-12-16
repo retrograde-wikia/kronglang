@@ -315,6 +315,21 @@ const PRE={
  sounds:{core:'p t k s r l',pool:['b d g f x ʃ z m n v',4,7],vowels:['a e i o u','a e i u ə']},
  syllables:{pats:[[['CCVC',4],['CCCV',2],['CVCC',3],['CCV',2],['CVC',2]]],onset:'sflow',codaCl:'sfall',codas:'',run:'4'},
  voice:{len:['short','mid'],stress:['0','-2']}},
+'Bouncy and playful':{blurb:'Light, springy and fun to say.',
+ about:['b, p, d, m and other poppy sounds.','Simple repeated-feeling syllables.','Short words with bright vowels.'],
+ sounds:{core:'b p m d k l',pool:['g t n w j',2,4],vowels:['a i o u']},
+ syllables:{pats:[[['CV',9],['V',1],['CVC',2]]],onset:'none',codaCl:'none',codas:'m n p'},
+ voice:{len:['mid'],stress:['0']}},
+'Elegant and lyrical':{blurb:'Graceful, like an old court language.',
+ about:['l, r, th, v and soft nasals.','Flowing syllables with vowel pairs.','Longer words, stress near the end.'],
+ sounds:{core:'l r n m s v',pool:['θ ð f t d h',2,4],vowels:['a e i o u']},
+ syllables:{pats:[[['CV',7],['CVC',3],['V',2]]],onset:'none',codaCl:'none',codas:'l r n s'},
+ voice:{len:['long'],stress:['-2']}},
+'Cold and windswept':{blurb:'Breathy, spare and northern.',
+ about:['f, s, h, v, k and r.','Clusters at the start of words.','Short words, first beat stressed.'],
+ sounds:{core:'k s h v r n',pool:['f t l θ j',2,4],vowels:['a i u e ø y']},
+ syllables:{pats:[[['CVC',7],['CCVC',3],['CV',4]]],onset:'flow',codaCl:'none',codas:'n r s k f'},
+ voice:{len:['mid'],stress:['0']}},
 'Surprise me':{blurb:'Experiments: unusual sound sets and syllable shapes.',
  about:['Anything, including inventories that lack whole families of sounds.','Unusual shapes such as vowel-first or “mba”.','Random stress, tone and vowel harmony. Each result names its experiment.']}};
 
@@ -439,7 +454,7 @@ const about=ref=>[...new Set(ref||[])].filter(n=>REF[n]).map(n=>`<p><b>${n}</b> 
 function lookCard(){const l=L(),r=translate(SENT[0])[0],show_=(a,b)=>`${look!='ipa'?`<b>${esc(a)}</b> `:''}${look!='spell'?`<small class="ipa">/${esc(b)}/</small> `:''}`,s=summary(l),pre=PRE[l.feel]?.about,tw=!l.twist?'':l.feel=='Surprise me'?'Experiments in this one: '+l.twist:l.twist.replace(/^Reference: /,'Inspired by ');
  return`<h2 id="current">Your language so far</h2><div class="card"><b class="big">${esc(l.name)}</b><div class="row">${prev&&prevFor==l?'<button data-do="back">Previous one</button>':''}${[['spell','Spelling'],['ipa','IPA'],['both','Both']].map(([v,t])=>`<button data-look="${v}" class="${look==v?'on':''}" aria-pressed="${look==v}">${t}</button>`).join('')}</div>${SETS[0].slice(0,5).map(k=>{const w=word(l,k);return`<p>${show_(sp(w),snd(w))}${hear(snd(w),k)} <small>${k}</small></p>`}).join('')}<p>${show_(line(r),said(r))}${hear(said(r),'sentence')}<br><small>${SENT[0]}</small></p><h3>Why does it sound like this?</h3>${pre?`<ul>${pre.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${tw?`<p>${esc(tw)}</p>`:''}<p><small>${esc(s.Sounds)}. Favourite sounds: ${esc(s['Favourite sounds'])}. Usual word length: ${esc(s['Usual length'])}. Word order: ${esc(s['Word order'])}.</small></p>${l.ref?`<details><summary>Approximates ${[...new Set(l.ref)].join(' + ')}: limits</summary>${about(l.ref)}</details>`:''}<div class="row"><button class="main" data-tab="sounds">Customize this language →</button></div></div>`}
 const FLAG={English:'🇺🇸',Spanish:'🇲🇽',Japanese:'🇯🇵',Korean:'🇰🇷','Mandarin Chinese':'🇨🇳',Arabic:'🇸🇦',Hebrew:'🇮🇱',Norwegian:'🇳🇴',Italian:'🇮🇹',Polish:'🇵🇱',Finnish:'🇫🇮',Swahili:'🇹🇿',Turkish:'🇹🇷',Hawaiian:'🌺',Indonesian:'🇮🇩',Georgian:'🇬🇪',Yoruba:'🇳🇬',French:'🇫🇷',German:'🇩🇪',Portuguese:'🇧🇷',Russian:'🇷🇺',Hindi:'🇮🇳',Vietnamese:'🇻🇳'};
-let startTab='real';
+let startTab='style';
 function startPage(){const l=L(),card=(f,sub)=>`<button class="card${l.feel==f?' on':''}" data-feel="${f}"><b>${f}</b><br><small>${sub}</small></button>`,sec=(n,t,sub)=>`<h2><span class="num">${n}</span>${t}</h2><p class="mut">${sub}</p>`;
   const panes={real:['Real languages',()=>`<p class="mut">Borrow a real language’s sounds, word shapes and grammar. These are approximations.</p><div class="langs">${Object.entries(REF).map(([f,v])=>`<button class="${l.feel==f?'on':''}" data-feel="${f}" title="${esc(v[0])}"><span>${FLAG[f]||'🏳️'}</span> ${f}</button>`).join('')}</div>`],
  style:['Sound styles',()=>`<p class="mut">Pick how it should sound. Click again for another.</p><div class="presets">${Object.entries(PRE).map(([f,v])=>card(f,v.blurb)).join('')}</div>`],
@@ -563,6 +578,11 @@ const mine=()=>TYPES.flatMap(t=>t[2].split(' ')).filter(x=>L().snd[x]);
 function freqCard(){const l=L(),xs=mine();if(level<1||!xs.length)return'';
  const rows=xs.map(x=>`<div class="row"><button data-say="${x}" aria-label="Hear ${x}">🔊</button><b class="sym">${x}</b><select data-f="${x}" aria-label="How common is ${x}">${optsFor(FREQ,l.snd[x])}</select>${level>=2?`<details data-g="pos:${x}"${openG.has('pos:'+x)?' open':''}><summary>Where in a word</summary><div class="row">${[['s','Start'],['m','Middle'],['e','End']].map(([k,t])=>`<label>${t} <select data-pos="${k}" data-of="${x}">${optsFor(POS,l.pos[x]?.[k]??1)}</select></label>`).join('')}</div></details>`:''}</div>`).join('');
  return`<h2>How common each sound is</h2>${why('frequency')}${level>=2?why('position'):''}<div class="card"><label>Set all to <select id="freqall"><option value="">choose…</option>${FREQ.map(([t,x])=>`<option value="${x}">${t}</option>`).join('')}</select></label>${rows}</div>`}
+let edit=null,dictMsg='';
+function syll(f){const v=f.map((x,i)=>isV(bare(x))?i:-1).filter(i=>i>=0);if(!v.length)return[f];const cut=[0,...v.slice(1).map((n,j)=>n-v[j]>1?n-1:n),f.length];return cut.slice(1).map((e,i)=>f.slice(cut[i],e))}
+function editor(){const l=L(),xs=mine(),p=syll(edit.f);return`<div class="card"><b>Sounds${edit.k?' of “'+esc(edit.k)+'”':''}</b><p>${edit.f.length?`<b class="big">${esc(sp({p}))}</b> <span class="ipa">/${esc(snd({p}))}/</span> ${hear(snd({p}),'new sound')}`:'Tap sounds below to build the word.'}</p><div class="row">${edit.f.map((x,i)=>`<button data-cut="${i}" aria-label="Remove ${esc(x)}">${esc(x)} ✕</button>`).join('')}</div><p><small>Tap to add to the end:</small></p><div class="row">${xs.map(x=>`<button data-put="${x}" title="like ${esc(S[x].h)}">${x}</button>`).join('')}</div><div class="row"><button class="main" data-do="sndsave">Save sounds</button><button data-do="sndcancel">Cancel</button></div></div>`}
+function saveSounds(){const l=L(),m=spellMap(l);if(!edit.f.length){dictMsg='A word needs at least one sound.';return}const w={p:syll(edit.f),lock:true};
+ if(edit.k){const twin=Object.keys(l.words).find(k=>k!=edit.k&&wform(l,l.words[k],m)==wform(l,w,m));if(twin){dictMsg='Not saved: “'+twin+'” already sounds or looks like that.';return}l.words[edit.k]=w;recompound(l);dictMsg='Saved and locked “'+edit.k+'”.'}else{wm.opts[wm.pick]=w.p;wm.edit=spell(l,w,m)}edit=null}
 function freqPage(){let h=head('Frequency','Choose how often each of your sounds turns up.')+levelBar()+(level<1?'<p>Choose a more detailed level to change this.</p>':freqCard()||'<p>Add some sounds on the Sounds page first.</p>');
  if(level>=2)h+=`<h2>Before the vowel (start of a syllable)</h2>${chips('onset',CLUSTER.onset)}${field('allow','Extra start clusters','e.g. kn ps')}${field('banOnset','Never at the start','e.g. tl dl')}<h2>After the vowel (end of a syllable)</h2>${chips('codaCl',CLUSTER.codaCl)}${field('allowCoda','Extra end clusters','e.g. ks')}${field('banCoda','Never at the end','e.g. mp')}<h2>Anywhere in a word</h2>${field('ban','Sounds that can’t touch','e.g. #tl nk k# VV')}`;
  return h}
@@ -659,20 +679,20 @@ function wordMaker(){if(wm.lang!=L().seed){wm.opts=[];wm.pick=-1;wm.msg=''}
 <div class="row"><small>Ideas:</small>${k[3].map(t=>`<button data-gidea="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 ${wm.msg?`<p role="status"><b>${esc(wm.msg)}</b></p>`:''}
 ${wm.opts.length?`<div class="opts">${wm.opts.map((q,i)=>`<div class="opt${wm.pick==i?' on':''}"><button data-gpick="${i}" aria-pressed="${wm.pick==i}"><b class="big">${esc(nice(q))}</b><br><small class="ipa">/${esc(snd({p:q}))}/</small></button>${hear(snd({p:q}),nice(q))}<button data-gre="${i}" aria-label="Replace ${esc(nice(q))} with a new suggestion">↻</button></div>`).join('')}</div>`:''}
-${p?`<div class="card"><b>Your pick for “${esc(en)}”</b><div class="row"><input id="gedit" value="${esc(wm.edit)}" aria-label="Spelling of your chosen word"><button class="main" data-do="gsave">Save to dictionary</button></div><small>Edit the spelling if you like. The sound stays the same.</small></div>`:wm.opts.length?'<p><small>Tap a suggestion to pick it. ↻ swaps one for a new idea; ▶ plays it.</small></p>':''}
+${p?`<div class="card"><b>Your pick for “${esc(en)}”</b><div class="row"><input id="gedit" value="${esc(wm.edit)}" aria-label="Spelling of your chosen word"><button class="main" data-do="gsave">Save to dictionary</button></div><small>Edit the spelling if you like.</small><div class="row"><button data-snded="">Change its sounds</button></div>${edit&&!edit.k?editor():''}</div>`:wm.opts.length?'<p><small>Tap a suggestion to pick it. ↻ swaps one for a new idea; ▶ plays it.</small></p>':''}
 ${wm.saved.length?`<p><small>Saved this session: ${wm.saved.slice(0,6).map(e=>{const w=L().words[e];return w?esc(e)+' → <b>'+esc(sp(w))+'</b>':''}).filter(Boolean).join(' · ')}</small></p>`:''}</div>`}
 function fullDictCard(){const l=L(),n=Object.keys(l.words).length;return`<div class="card"><b>Complete dictionary</b><p>Fill your dictionary with 2,000 of the most useful English words, all built from your language’s sounds and rules. You can do this once per language. Words you already made or locked are kept.</p><div class="row"><button class="main" data-do="fulldict"${l.full||busy?' disabled':''}>${busy?'Generating…':l.full?'Complete dictionary generated ✓':'Generate complete dictionary (2,000 words)'}</button><small>${n} words so far</small></div></div>`}
 function vocabPage(){return head('Vocabulary','Make names, places, titles and everyday words, then keep them in your dictionary.')+wordMaker()}
-function wordsPage2(){const l=L(),gone=l.removed||[];return head('Dictionary','Type over a word to respell it. 🔒 keeps it, ↻ rolls a new one, ✕ removes it.')+`<div class="row"><button data-do="regen">${regenArm?'Click again to replace all unlocked words':'🔀 Regenerate vocabulary'}</button><small>Keeps your settings, locked words and your own spellings.</small></div>`+fullDictCard()
-+`<div class="row"><input id="find" placeholder="Search in English"><input id="add" placeholder="Quick add: an English word"><button data-do="word">Add</button></div><div class="scroll"><table id="list"></table></div><h2>Word-building</h2>`+chips('comp',FORM.comp)+(gone.length?`<details><summary>Removed words (${gone.length})</summary><div class="row">${gone.map(k=>`<button data-back="${esc(k)}">Restore ${esc(k)}</button>`).join('')}</div></details>`:'')}
+function wordsPage2(){const l=L(),gone=l.removed||[];return head('Dictionary','Type over a word to respell it, or use Sounds to change how it is said. 🔒 keeps it, ↻ rolls a new one, ✕ removes it.')+``+chips('comp',FORM.comp)+`<div class="row"><button data-do="revocab">${regenArm?'Click again to replace all unlocked words':'🔀 Regenerate vocabulary'}</button><small>Keeps your settings, locked words and your own spellings.</small></div>`+fullDictCard()
++`${dictMsg?`<p role="status"><b>${esc(dictMsg)}</b></p>`:''}<div class="row"><input id="find" placeholder="Search either language"><input id="add" placeholder="Quick add: an English word"><button data-do="word">Add</button></div><div class="scroll"><table id="list"></table></div>`+(gone.length?`<details><summary>Removed words (${gone.length})</summary><div class="row">${gone.map(k=>`<button data-back="${esc(k)}">Restore ${esc(k)}</button>`).join('')}</div></details>`:'')}
 let regenArm=false;
-function list(){list0();const l=L(),n=Object.keys(l.words).filter(k=>k.includes($('find').value.toLowerCase())).length;if(n>300&&!listAll)$('list').insertAdjacentHTML('beforeend',`<tr><td colspan="4">Showing the first 300 of ${n} words. Search above to find one, or <button data-do="showall">show all ${n}</button>.</td></tr>`)}
+function list(){list0();const l=L(),n=Object.keys(l.words).filter(k=>k.includes($('find').value.toLowerCase())||sp(l.words[k]).toLowerCase().includes($('find').value.toLowerCase())).length;if(n>300&&!listAll)$('list').insertAdjacentHTML('beforeend',`<tr><td colspan="4">Showing the first 300 of ${n} words. Search above to find one, or <button data-do="showall">show all ${n}</button>.</td></tr>`)}
 /* plain words people actually search for, and friendly names for the results */
 const ALIAS={sty:'spelling letters alphabet writing romanisation',order:'word order sentence svo sov',adj:'adjective describing',own:'owner possessive my',adp:'preposition place words in on',plural:'plural many more than one',tense:'past future tense',obj:'object accusative',be:'is are copula',patterns:'syllable shape cv cvc',len:'word length long short',stress:'emphasis accent',tone:'pitch tonal',comp:'compound building new words derive',coda:'ending end of syllable',inventory:'sounds consonants vowels ipa',frequency:'how common rare',position:'where in word start end',onset:'cluster start consonants',codaCl:'cluster end consonants',combos:'banned forbidden sequences',double:'double doubled consonants geminate',voice:'voicing buzz',assim:'nasal',hiatus:'vowels meeting',run:'consonants in a row',harmony:'vowel harmony turkish finnish',allow:'cluster allowed',banOnset:'cluster banned',allowCoda:'cluster allowed',banCoda:'cluster banned'};
 const PLAIN={patterns:'Syllable patterns',len:'Word length',inventory:'Which sounds exist',frequency:'How common each sound is',position:'Where sounds may appear',allow:'Extra start clusters',banOnset:'Banned start clusters',allowCoda:'Extra end clusters',banCoda:'Banned end clusters',combos:'Banned sound combinations'};
 
-function list0(){const l=L(),f=$('find').value.toLowerCase();$('list').innerHTML=Object.entries(l.words).filter(([k])=>k.includes(f)).sort().slice(0,listAll?1e9:300).map(([k,w])=>{const bad=check(l,w.p,{patterns:!w.from,harmony:!(w.from&&!w.from.includes('marker'))});
- return`<tr><td>${esc(k)}<br><small>${esc(w.from||'')}</small></td><td><input data-w="${esc(k)}" value="${esc(sp(w))}" aria-label="${esc(k)}">${w.o?'<br><small>your spelling; sound unchanged</small>':''}${bad.length?`<br><small>⚠ breaks a rule: ${esc(bad[0])}</small>`:''}</td><td><small class="ipa">/${esc(snd(w))}/</small></td><td>${hear(snd(w),k)} <button data-lock="${esc(k)}" aria-label="Lock ${esc(k)}" aria-pressed="${!!w.lock}">${w.lock?'🔒':'🔓'}</button> <button data-re="${esc(k)}" aria-label="New word for ${esc(k)}">↻</button> <button data-rm="${esc(k)}" aria-label="Remove ${esc(k)}">✕</button></td></tr>`}).join('')}
+function list0(){const l=L(),f=$('find').value.toLowerCase();$('list').innerHTML=Object.entries(l.words).filter(([k,w])=>k.includes(f)||sp(w).toLowerCase().includes(f)).sort().slice(0,listAll?1e9:300).map(([k,w])=>{const bad=check(l,w.p,{patterns:!w.from,harmony:!(w.from&&!w.from.includes('marker'))});
+ return`<tr><td>${esc(k)}<br><small>${esc(w.from||'')}</small></td><td><input data-w="${esc(k)}" value="${esc(sp(w))}" aria-label="${esc(k)}">${w.o?'<br><small>your spelling; sound unchanged</small>':''}${bad.length?`<br><small>⚠ breaks a rule: ${esc(bad[0])}</small>`:''}</td><td><small class="ipa">/${esc(snd(w))}/</small></td><td>${hear(snd(w),k)} <button data-lock="${esc(k)}" aria-label="Lock ${esc(k)}" aria-pressed="${!!w.lock}">${w.lock?'🔒':'🔓'}</button> <button data-re="${esc(k)}"${w.lock?' disabled title="Unlock to reroll"':''} aria-label="New word for ${esc(k)}">↻</button> <button data-rm="${esc(k)}" aria-label="Remove ${esc(k)}">✕</button> <button data-snded="${esc(k)}">Sounds</button></td></tr>`+(edit?.k==k?`<tr><td colspan="4">${editor()}</td></tr>`:'')}).join('')}
 
 Object.assign(HARM,{a:['æ']});FORM.harmony[1]={no:'none','front / back':'front','front / back, i and e neutral':'finnish'};
 FORM.stress[1]['Spanish rule']='es';FORM.tone[1]['four tones']='four';FORM.harmony[1]['front / back (Turkish)']='turkish';Object.assign(FORM.run[1],{5:'5',6:'6'});
@@ -724,7 +744,7 @@ function pv(){const l=L();
  $('pv').innerHTML=`<h2>Live preview</h2><div class="row"><button data-do="more">New examples</button></div>${health(l).length?'<p>⚠ Some rules clash. See Words.</p>':''}${SETS[ex%SETS.length].map(k=>{const w=word(l,k);return`<p>${esc(sp(w))} <small>${k} /${esc(snd(w))}/</small> ${hear(snd(w),k)}</p>`}).join('')}<hr><h3>Other words these rules allow</h3>${invented.map(w=>`<p>${esc(sp(w))} <small class="ipa">/${esc(snd(w))}/</small> ${hear(snd(w))}</p>`).join('')}<hr>${sentences}${changed}`}
 
 function save(){try{localStorage.setItem('kronglang',JSON.stringify({langs,cur,cands}))}catch(e){$('page').insertAdjacentHTML('afterbegin','<div class="card warn">This browser can’t save. Export before you leave.</div>')}}
-function show(){if(L()){L().removed?.forEach(k=>delete L().words[k]);dedupe(L())}const a=document.activeElement,keys_=['id','data-set','data-v','data-snd','data-pos','data-of','data-f','data-sp','data-len','data-patw','data-do','data-start','data-rm','data-feel','data-tab','data-look','data-pick','data-level','data-sylstyle','data-wlen','data-wkind','data-gpick','data-gre','data-gidea','data-slen'],back=a&&a!=document.body?keys_.filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`).join(''):'';
+function show(){if(L()){L().removed?.forEach(k=>delete L().words[k]);dedupe(L())}const a=document.activeElement,keys_=['id','data-set','data-v','data-snd','data-pos','data-of','data-f','data-sp','data-len','data-patw','data-do','data-start','data-rm','data-snded','data-put','data-cut','data-feel','data-tab','data-look','data-pick','data-level','data-sylstyle','data-wlen','data-wkind','data-gpick','data-gre','data-gidea','data-slen'],back=a&&a!=document.body?keys_.filter(k=>a.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(a.getAttribute(k))}"]`).join(''):'';
  $('pick').innerHTML=langs.map((l,i)=>`<option value="${i}"${i==cur?' selected':''}>${esc(l.name)}</option>`).join('');
  const nb=(k,t)=>`<button data-tab="${k}" class="${k==tab?'on':''}">${t}</button>`;
  $('nav').innerHTML=nb('home','Start')+'<div class="navlabel">Build your language</div>'+WORK.map((k,j)=>nb(k,(j+1)+'. '+PAGES[k][0])).join('')+'<div class="navlabel">Tools</div>'+TOOLS.map(k=>nb(k,PAGES[k][0])).join('');
@@ -767,7 +787,7 @@ dismiss:()=>{flash=null},seeit:()=>{},guide:()=>{guideOn=!guideOn;try{localStora
 read:()=>speak($('paste').value),
 add:()=>change('added /'+sel+'/',l=>{l.snd[sel]=1},'all'),
 drop:()=>{const same=Object.keys(L().snd).filter(x=>isV(x)==isV(sel));if(same.length<3)note='Keep at least two of each: consonants and vowels.';else change('removed /'+sel+'/',l=>{delete l.snd[sel]},'all')},
-word:()=>{const w=$('add').value.trim().toLowerCase();if(w)word(L(),w)},
+word:()=>{const w=$('add').value.trim().toLowerCase();if(w){dictMsg=L().words[w]?'“'+w+'” is already in your dictionary.':'Added “'+w+'”.';word(L(),w)}},
 pat:()=>addPattern($('newpat').value),
 more:()=>{ex++},back:()=>{const t=L();langs[cur]=prev;prevFor=prev;prev=t},mix:makeMix,
 shuffle:()=>{mix=PARTS.map(()=>anyOf(picked));makeMix()},
@@ -776,11 +796,17 @@ regen:()=>{cands=inventSet(cands[0]?.feel||'Balanced',3,cands)},clear:()=>{cands
 del:()=>{if(!armed){armed=1;note='Press delete again to confirm.';return}armed=0;langs.splice(cur,1);cur=0;last=null;if(!langs.length)newLang()},
 one:()=>download([L()],L().name),all:()=>download(langs,'kronglang'),copy:()=>navigator.clipboard.writeText(json([L()])).then(()=>{note='Copied.';show()},()=>{note='Copying was blocked.';show()})};
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.lock||d.add||d.snd||d.set||d.quick||d.patdel||d.re||['add','drop','word','pat','gsave'].includes(d.do)||d.sylstyle||d.wlen)delete L().draft;if(d.do!='del')armed=0;
-  if(d.do!='regen')regenArm=false;
+  if(d.do!='revocab')regenArm=false;
   if(d.start){startTab=d.start;show();return}
+  if(d.snded!==undefined){const k=d.snded,p=k?L().words[k].p:wm.opts[wm.pick];edit={k,f:p.flat()};dictMsg='';show();return}
+  if(d.put){edit.f.push(d.put);show();return}
+  if(d.cut){edit.f.splice(+d.cut,1);show();return}
+  if(d.do=='sndcancel'){edit=null;show();return}
+  if(d.do=='sndsave'){saveSounds();show();return}
+  if(d.tab||d.gpick||d.gre||d.do=='suggest'){edit=null;dictMsg=''}
   if(d.rm){const l=L();l.removed=[...(l.removed||[]),d.rm];delete l.words[d.rm];show();return}
   if(d.back){unremove(d.back);word(L(),d.back);show();return}
-  if(d.do=='regen'){if(regenArm){regenArm=false;change('vocabulary',l=>{l.seed=Math.random().toString(36).slice(2,10);l.rolls={}},'all')}else regenArm=true;show();return}
+  if(d.do=='revocab'){if(regenArm){regenArm=false;change('vocabulary',l=>{l.seed=Math.random().toString(36).slice(2,10);l.rolls={}},'all')}else regenArm=true;show();return}
   if(d.add)unremove(d.add);if(d.do=='word')unremove($('add')?.value);if(d.do=='gsave')unremove(wm.en);
  if(d.say){speak(d.say);return}
  if(d.do=='read'){pasteTxt=$('paste').value;speak(pasteTxt);return}
@@ -824,7 +850,7 @@ document.onchange=async e=>{const t=e.target,d=t.dataset;
  else if(d.patw)change('how common a pattern is',l=>{l.patterns[+d.patw][1]=Math.max(0,Math.min(20,+t.value||0))},'all');
  else if(d.len){const v=+t.value;if(!v&&L().len.every((w,i)=>i==+d.len||!w))note='At least one word length must be possible.';else change('word length',l=>{l.len[+d.len]=v},'all')}
  else if(t.id=='imp'){try{importText(await t.files[0].text());note='Imported.'}catch(x){note='That isn’t a Kronglang file.'}}
- else if(d.w){const w=L().words[d.w],v=t.value.trim();if(v&&v!=spell(L(),{p:w.p}))w.o=v;else delete w.o;list();pv();save();return}
+ else if(d.w){const w=L().words[d.w],v=t.value.trim();const m=spellMap(L()),twin=v&&Object.keys(L().words).find(k=>k!=d.w&&wform(L(),L().words[k],m)==v.toLowerCase());if(twin){dictMsg='Not saved: “'+twin+'” is already spelled “'+v+'”.'}else{dictMsg='';if(v&&v!=spell(L(),{p:w.p}))w.o=v;else delete w.o;recompound(L())}show();pv();save();return}
  else return;show()};
 document.oninput=e=>{const t=e.target;if(t.id=='find')list();if(t.id=='q'){const q=t.value.toLowerCase().trim();$('res').innerHTML=q?Object.entries(INFO).filter(([k,v])=>(k+' '+v.join(' ')+' '+(ALIAS[k]||'')).toLowerCase().includes(q)).map(([k,v])=>`<button data-tab="${PAGEOF(k)}" data-lvl="${NEED[k]||0}">${PLAIN[k]||SETTINGS[k]?.[0]||v[0]}${NEED[k]?` <small>(${LEVELS[NEED[k]][0]})</small>`:''}</button>`).join('')||'<small>No matching setting.</small>':''}if(t.id=='back'){back=t.value;backOut()}if(t.id=='src'){src=t.value;out();save()}if(t.id=='paste')pasteTxt=t.value;if(t.id=='gin')wm.en=t.value;if(t.id=='gedit')wm.edit=t.value;if(t.id=='notes'){delete L().draft;L().notes=t.value;save()}};
 document.onkeydown=e=>{if(e.key!='Enter')return;if(['newpat','add'].includes(e.target.id))delete L().draft;if(e.target.id=='newpat'){addPattern(e.target.value);show()}if(e.target.id=='add'){unremove(e.target.value);DO.word();show()}if(e.target.id=='gin'){DO.suggest();show()}};

@@ -264,7 +264,7 @@ html.rtl :is(
 <aside><div class="brand"><button id="logo" type="button" aria-label="Kronglang" title="Kronglang"><span style="--s:2.3rem;--r:-10deg;--y:0px">K</span><span style="--s:1.6rem;--r:8deg;--y:-2px">r</span><span style="--s:1.85rem;--r:-5deg;--y:2px">o</span><span style="--s:1.5rem;--r:11deg;--y:-1px">n</span><span style="--s:1.95rem;--r:-8deg;--y:3px">g</span><span style="--s:1.6rem;--r:6deg;--y:-3px">l</span><span style="--s:1.8rem;--r:-11deg;--y:1px">a</span><span style="--s:1.5rem;--r:7deg;--y:-2px">n</span><span style="--s:2.05rem;--r:9deg;--y:2px">g</span></button><button id="menu" aria-expanded="false">Menu</button></div>
 <div id="drawer"><select id="pick" aria-label="Language"></select><button id="save" class="main" data-do="savelang"></button><nav id="nav" aria-label="Sections"></nav>
 <div id="tail"><div id="search"><div id="res"></div><input id="q" type="search" placeholder="Find a setting" aria-label="Search settings"></div>
-<details><summary>Voice and display</summary><select id="voice" aria-label="Voice for the play buttons"></select><button id="theme" aria-label="Switch between light and dark mode"></button><label id="accrow" hidden>Accent colour <select id="accent"><option value="">Green</option><option value="pink">Pink</option><option value="blue">Blue</option><option value="orange">Orange</option></select><small>Unlocked by winning the word clicker (Kronglang 2).</small></label></details></div></div></aside>
+<details><summary>Voice and display</summary><select id="voice" aria-label="Voice for the play buttons"></select><button id="theme" aria-label="Switch between light and dark mode"></button><button id="fonttog" data-fview hidden></button><label id="accrow" hidden>Accent colour <select id="accent"><option value="">Green</option><option value="pink">Pink</option><option value="blue">Blue</option><option value="orange">Orange</option></select><small>Unlocked by winning the word clicker (Kronglang 2).</small></label></details></div></div></aside>
 <main><article id="page"></article></main><section id="pv" aria-label="Live preview"></section>
 <script>
 const $=id=>document.getElementById(id),R=a=>a[Math.random()*a.length|0],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1567,7 +1567,7 @@ function toDoc(l){return withLang(l,()=>{
   pluralMarking:nameOf('mark',l.plural),tenseMarking:nameOf('mark',l.tense),marksObject:l.obj=='yes',usesWordForIs:l.be=='yes',
   sentenceEndings:Object.fromEntries([['statement','S'],['question','Q'],['exclamation','X']].map(([n,k])=>[n,{punctuation:l['end'+k],usesEndingWord:l['part'+k]=='yes'}])),
   affixesAndParticles:Object.entries(l.affix).map(([key,w])=>{const kind=key.match(/(part|suf|pre)$/)?.[0]||'part';return{meaning:key.slice(0,-kind.length),type:nameOf('mark',kind),text:spell(l,w,m),ipa:ipa(l,w),syllables:w.p}})},
- wordFamilies:Object.entries(l.families||{}).map(([root,m])=>({root,members:Object.entries(m).filter(([en])=>l.words[en]).map(([english,relation])=>({english,relation,word:spell(l,l.words[english],m2)}))})).filter(f=>f.members.length),
+ wordFamilies:Object.entries(l.families||{}).map(([root,fam])=>({root,members:Object.entries(fam).filter(([en])=>l.words[en]).map(([english,relation])=>({english,relation,word:spell(l,l.words[english],m)}))})).filter(f=>f.members.length),
  vocabulary:Object.entries(l.words).map(([english,w])=>({english,partOfSpeech:l.meta?.[english]?.pos||POS_NAME[guessPos(english)],...(l.meta?.[english]?.cat&&{category:l.meta[english].cat}),word:spell(l,w,m),ipa:ipa(l,w),syllables:w.p,locked:!!w.lock,
   ...(w.o&&{customSpelling:w.o}),...(w.from&&{builtFrom:w.from}),...(w.br&&{wordBreaks:{beforeSyllables:w.br,joiner:w.brc||' '}})})),
  examples,
@@ -1658,7 +1658,7 @@ regen:()=>{cands=inventSet(cands[0]?.feel||'Balanced',3,cands)},clear:()=>{cands
 del:b=>{const i=+(b.dataset.i??cur),l=langs[i];if(!l)return;if(armed!==l){armed=l;note='Press delete again to delete “'+l.name+'”. This can’t be undone.';return}
  armed=0;if(l==prev||l==prevFor)prev=null;langs.splice(i,1);if(i<cur)cur--;else if(i==cur){cur=Math.max(0,Math.min(cur,langs.length-1));last=null;sel='';flash=null;txtOut=''}if(!langs.length)newLang();note='Deleted “'+l.name+'”.'},
 open:b=>{if(!langs[+b.dataset.i])return;cur=+b.dataset.i;last=null;sel='';flash=null;txtOut=''},
-savelang:()=>{L().saved=true;note='Saved “'+L().name+'”.'},one:()=>{L().saved=true;download([L()],L().name)},all:()=>{L().saved=true;download(langs.filter(x=>x.saved),'kronglang',true)},copy:()=>(L().saved=true,show(),navigator.clipboard.writeText(json([L()])).then(()=>{note='Copied.';show()},()=>{note='Copying was blocked.';show()}))};
+savelang:()=>{L().saved=true;note='Saved “'+L().name+'”.'},one:()=>{L().saved=true;download([L()],L().name)},all:()=>{L().saved=true;download(langs.filter(x=>x.saved),'kronglang',true)},copy:()=>(L().saved=true,show(),Promise.resolve().then(()=>navigator.clipboard.writeText(json([L()]))).then(()=>{note='Copied.';show()},()=>{note='Copying was blocked.';show()}))};
 const menu=on=>{document.querySelector('aside').classList.toggle('open',on);$('menu').setAttribute('aria-expanded',on)};
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id=='menu'){menu(!document.querySelector('aside').classList.contains('open'));return}
@@ -2182,8 +2182,10 @@ function fbuild(){const c=fcfg(),O=window.opentype,join=c.style=='flow',R=c.w*1.
   for(const u of new Set([ch,ch.toUpperCase()]))if(u.length==1)glyphs.push(new O.Glyph({name:'u'+u.codePointAt(0),unicode:u.codePointAt(0),advanceWidth:Math.round(fadv(c)),path:p}))}
  return new O.Font({familyName:(L().name.replace(/[^A-Za-z0-9 ]/g,'')||'Conlang')+' Script',styleName:'Regular',unitsPerEm:1000,ascender:950,descender:-350,glyphs}).toArrayBuffer()}
 /* apply: an imported file wins; otherwise the generated letters, if switched on */
-let fkey='',fface=null;
-function fapply(){document.body.classList.toggle('wide',tab=='script');const c=fcfg(),key=ffile?'file'+ffile.name:c.on?JSON.stringify([c,fchars()]):'';
+let fkey='',fface=null,fRoman=false;/* view-only switch: show romanized text without touching the script settings */
+try{fRoman=localStorage.getItem('kronglang-romanized')=='1'}catch(e){}
+function fapply(){document.body.classList.toggle('wide',tab=='script');const c=fcfg(),has=!!(ffile||c.on),key=!has||fRoman?'':ffile?'file'+ffile.name:JSON.stringify([c,fchars()]);
+ const ft=document.getElementById('fonttog');if(ft){ft.hidden=!has;ft.textContent='Aa Custom font: '+(fRoman?'off':'on');ft.setAttribute('aria-pressed',String(!fRoman))}
  document.body.classList.toggle('scripted',!!key);document.body.classList.toggle('rtl',!!key&&c.rtl);if(key==fkey)return;fkey=key;
  if(fface)document.fonts.delete(fface);fface=null;if(!key)return;
  try{const f=new FontFace('KronScript',ffile?ffile.data:fbuild());fface=f;document.fonts.add(f);f.load().catch(()=>{note='That file isn’t a font I can read.';ffile=null;show()})}catch(e){console.error(e)}}
@@ -2199,6 +2201,7 @@ function scriptPage(){const c=fcfg(),chars=fchars();if(c.scope==null)return fpro
  const btn=(a,v,t,on)=>`<button data-${a}="${v}" class="${on?'on':''}">${t}</button>`;
  return head('Script','Make a new script or pick a look, fine-tune it, then fix only the letters you want to.')
  +`<div class="fprev">${fline(sample)}<input data-ftext value="${esc(ftext)}" placeholder="Type to test your letters" aria-label="Test text"></div>
+ <div class="row"><button data-fview aria-pressed="${!fRoman}"${c.on||ffile?'':' disabled'}>${fRoman?'Show custom font':'Show romanized text'}</button><small>${c.on||ffile?'Switches how your language looks across the whole app. Your script settings are kept.':'Turn on “Show my language in this script” below first.'}</small></div>
  <h2>Make a new script</h2><p class="mut">These invent new letters. Letters you edited by hand are kept, and no two letters are ever the same.</p>
  <div class="fgen"><button class="main" data-f="surprise"><b>Surprise me</b><small>A whole new script: new letter shapes and a new look.</small></button><button data-f="shuffle"><b>New letters, same look</b><small>Redraws every letter. Keeps your style, thickness and other settings.</small></button></div>
  <h2>Looks</h2><p class="mut">Ready-made looks. Picking one sets the script type, pen, thickness and line ends in one go. It does not invent anything new, so use Make a new script for that. ${cur?'Now using <b>'+esc(cur)+'</b>.':'Your settings are custom.'}</p>
@@ -2220,6 +2223,7 @@ const fedit=g=>{fredo=[];fundo.push([fsel,fcfg().edits[fsel]]);const e={...fcfg(
 const flook=o=>fset({...FDEF,...o,edits:fcfg().edits,seed:fcfg().seed,scope:fcfg().scope,letters:fcfg().letters,on:true});
 const fsample=()=>ftext||Object.values(L().words||{}).slice(0,6).map(w=>sp(w)).join(' ');
 const fpick=a=>a[Math.floor(Math.random()*a.length)];
+document.addEventListener('click',e=>{if(e.target.closest('[data-fview]')){fRoman=!fRoman;try{localStorage.setItem('kronglang-romanized',fRoman?'1':'0')}catch(err){}show();return}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-fold="set"]>summary')){openG.has('fset')?openG.delete('fset'):openG.add('fset');return}
  const t=e.target.closest('[data-fsty],[data-ffeel],[data-flook],[data-fend],[data-fpiece],[data-fmove],[data-fch],[data-ftool],[data-fscope],[data-faddc],[data-f],[data-fdot],[data-fdel]');if(!t)return;const d=t.dataset,g=()=>fglyph(fsel).map(a=>[...a]);
  if(d.f=='redo'){const u=fredo.pop();if(u){const keep=[...fredo];fsel=u[0];fpick_=-1;fedit(u[1]);fredo=keep}}

@@ -111,16 +111,18 @@ button.card{margin:0}
 .wzbox{box-sizing:border-box;width:min(46rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);overflow:auto;background:var(--sheet);border:1px solid var(--ui);border-radius:16px;padding:1.2rem 1.4rem}
 .wzx{float:right}.wzbox progress{display:block;width:100%;height:.4rem;margin-top:1rem;accent-color:var(--ui)}.wzbox fieldset{margin:1rem 0;min-width:0}.wzbox .presets button.on,.wzbox .langs button.on{outline:2px solid var(--ui)}.wzmore{margin:1rem 0}
 .wznav{position:sticky;bottom:-1.2rem;background:var(--sheet);padding:.8rem 0;justify-content:space-between}.wznav .main{margin-left:auto}
-.scripted .con,.scripted td input[data-w]{font-family:KronScript,var(--serif)}.rtl .con{direction:rtl;unicode-bidi:bidi-override}
+.scripted :is(.con,.big,.line,.sym,#gedit,#back),.scripted td input[data-w]{font-family:KronScript,var(--serif)}.scripted :is(.big,.line,.con) :is(button,.ipa,small){font-family:var(--sans,system-ui,sans-serif)}.rtl :is(.con,.big,.line){direction:rtl;unicode-bidi:bidi-override}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4rem,1fr));gap:.4rem;margin:1rem 0}.fgrid button{display:flex;flex-direction:column;align-items:center}.fgrid .on{outline:2px solid var(--ui)}.fg{width:2.2rem;height:3rem}
-.fedit{display:block;width:min(22rem,100%);touch-action:none!important;user-select:none;border:1px solid var(--ui);border-radius:12px;cursor:pointer;touch-action:manipulation}.fedit [data-fdel]:hover{opacity:.4}
+.fedit{display:block;width:min(22rem,100%);touch-action:none!important;user-select:none;border:1px solid var(--ui);border-radius:12px;cursor:crosshair;touch-action:manipulation}.fedit [data-fdel]:hover{opacity:.4}
 .fprev{border:1px solid var(--ui);border-radius:12px;padding:.8rem;margin:1rem 0}.fprev input{width:100%;box-sizing:border-box}.fline{display:block;width:100%;max-height:7rem;color:var(--lang)}
-.fsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.6rem;margin:1rem 0}.fsl input{display:block;width:100%}.fwork{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-start;margin:1rem 0}.fwork>div{flex:1;min-width:15rem}.fbig{height:6rem;width:4rem}
+.fgen{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.6rem;margin:.7rem 0 1.2rem}.fgen button{text-align:left;padding:.8rem 1rem;line-height:1.35}.fgen button small{display:block;margin-top:.15rem;font-weight:400;color:inherit;opacity:.85}
+.flooks small{display:block}.fgh{margin:1.2rem 0 .2rem;font-size:.95rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.fsr{display:block}.fst{display:flex;justify-content:space-between;gap:.5rem}.fst output{color:var(--mut);font-variant-numeric:tabular-nums}.fsr small{display:block;line-height:1.3}
+.fsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.9rem;margin:.5rem 0 1rem}.fsl input{display:block;width:100%}.fwork{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-start;margin:1rem 0}.fwork>div{flex:1;min-width:15rem}.fbig{height:6rem;width:4rem}
 .ftools .on{outline:2px solid var(--ui)}
 #fws{width:min(70rem,calc(100% - 1rem));max-width:none;max-height:calc(100% - 1rem);padding:0;border:1px solid var(--ui);border-radius:16px;background:var(--sheet);color:inherit;overflow:hidden}#fws::backdrop{background:#0009;backdrop-filter:blur(8px)}
 .wsbox{max-height:calc(100dvh - 1rem);overflow:auto}.wsbox header,.wsnav{display:flex;align-items:center;gap:.8rem}.wsbox header{justify-content:space-between;flex-wrap:wrap;padding:.6rem 1rem;border-bottom:1px solid var(--line)}.wsbox h3{margin:0}.wsnav b{font-size:1.5rem;min-width:1.5rem;text-align:center}
 .wsmain{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 17rem;gap:1rem;padding:1rem}.wstools{display:flex;flex-direction:column;gap:.4rem}.wstools button,.wsgrid button{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.4rem;font-size:.85rem}
-.wstools svg,.wsgrid svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wsgrid svg{stroke-width:.6}.wstools .on{background:var(--ui);color:var(--sheet)}
+.wstools svg,.wsgrid svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wsgrid svg{stroke-width:1.4;}.wstools .on{background:var(--ui);color:var(--sheet)}
 .wscenter{display:flex;flex-direction:column;align-items:center}.wshint{margin:0 0 .6rem;min-height:3em;text-align:center}#fws .fedit{width:100%;max-width:24rem;height:min(56dvh,32rem);cursor:crosshair}
 .wsbox .wsside h4{margin:.8rem 0 .3rem}.wsbox .wsside h4:first-child{margin-top:0}.wsbox .row{margin:.4rem 0}.wsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem}
 .wsstrip{display:flex;gap:.3rem;overflow-x:auto;padding:.6rem 1rem;border-top:1px solid var(--line)}.wsstrip button{flex:none;display:flex;flex-direction:column;align-items:center;padding:.2rem .4rem}.wsstrip .on{outline:2px solid var(--ui);outline-offset:-2px}
@@ -219,7 +221,46 @@ html[data-crown] #logo::before{content:"";position:absolute;left:-.05rem;top:.05
 [data-say]:disabled{opacity:.3;cursor:not-allowed}
 .snd button.hear.approx,button.approx[data-say]{border:2px dashed currentColor;opacity:.75}
 button.approx[data-say]::after{content:'≈';font-weight:700;margin-left:1px}
-</style></head><body>
+</style>
+<style id="kron-universal-script-css">
+/* Ensure custom script applies everywhere conlang output appears, including Translate output headings */
+html.scripted :is(
+    .con,
+    .con-text,
+    .conlang,
+    .translation-output,
+    .translated-text,
+    [data-con],
+    [data-conlang],
+    td input[data-w],
+    .translate-box h2,
+    .translate-box h3,
+    .translate-result .sentence,
+    .translate-result .output
+) {
+    font-family: KronScript, var(--serif) !important;
+}
+
+/* Keep IPA slashes, English glosses, and UI controls readable */
+html.scripted :is(.ipa, [data-ipa], .gloss, [data-gloss], .ui-label, button, select, textarea) {
+    font-family: var(--sans, system-ui, -apple-system, sans-serif);
+}
+
+html.rtl :is(
+    .con,
+    .con-text,
+    .conlang,
+    .translation-output,
+    .translated-text,
+    [data-con],
+    [data-conlang]
+) {
+    direction: rtl;
+    unicode-bidi: isolate;
+}
+</style>
+
+</head><body>
 <aside><div class="brand"><button id="logo" type="button" aria-label="Kronglang" title="Kronglang"><span style="--s:2.3rem;--r:-10deg;--y:0px">K</span><span style="--s:1.6rem;--r:8deg;--y:-2px">r</span><span style="--s:1.85rem;--r:-5deg;--y:2px">o</span><span style="--s:1.5rem;--r:11deg;--y:-1px">n</span><span style="--s:1.95rem;--r:-8deg;--y:3px">g</span><span style="--s:1.6rem;--r:6deg;--y:-3px">l</span><span style="--s:1.8rem;--r:-11deg;--y:1px">a</span><span style="--s:1.5rem;--r:7deg;--y:-2px">n</span><span style="--s:2.05rem;--r:9deg;--y:2px">g</span></button><button id="menu" aria-expanded="false">Menu</button></div>
 <div id="drawer"><select id="pick" aria-label="Language"></select><button id="save" class="main" data-do="savelang"></button><nav id="nav" aria-label="Sections"></nav>
 <div id="tail"><div id="search"><div id="res"></div><input id="q" type="search" placeholder="Find a setting" aria-label="Search settings"></div>
@@ -1510,7 +1551,7 @@ function toDoc(l){return withLang(l,()=>{
  /* make every grammar piece this language uses, so the file is complete */
  for(const[k,how]of[['PLURAL',l.plural],['PAST',l.tense],['FUTURE',l.tense],['OBJECT',l.obj=='yes'?'suf':'none'],['NOT','part']])if(how!='none'&&how!='red')part(l,k,how);
  const examples=SENT.map(english=>{const r=translate(english)[0];return{english,text:line(r),ipa:said(r),words:r.t.map(x=>({text:form(x),ipa:x.w?snd(x.w):'',meaning:x.g}))}});
- const m=spellMap(l),m2=m,sound=x=>({ipa:x,spelling:m[x],frequency:l.snd[x],positionWeights:{start:l.pos[x]?.s??1,middle:l.pos[x]?.m??1,end:l.pos[x]?.e??1}}),inv=Object.keys(l.snd);
+ const m=spellMap(l),sound=x=>({ipa:x,spelling:m[x],frequency:l.snd[x],positionWeights:{start:l.pos[x]?.s??1,middle:l.pos[x]?.m??1,end:l.pos[x]?.e??1}}),inv=Object.keys(l.snd);
  return{format:'kronglang-language',version:1,
  language:{name:l.name,description:l.notes},
  phonology:{consonants:inv.filter(x=>!isV(x)).map(sound),vowels:inv.filter(isV).map(sound),stress:nameOf('stress',l.stress),tone:nameOf('tone',l.tone),allophones:(l.allo||[]).map(([phoneme,said,position,after='',before=''])=>({phoneme,said,position,after,before}))},
@@ -2016,9 +2057,12 @@ try{const raw=localStorage.getItem('kronglang'),s=JSON.parse(raw);if(s?.langs?.l
 const FSTY={latin:['Romanized','Stems and bowls'],soft:['Japanese-like','Light curved brush strokes'],flow:['Arabic-like','Joined line, loops and dots'],rune:['Runes','Straight and angular'],deva:['Hanging script','Letters under a top bar'],block:['Block script','Square, boxy symbols']};
 let fsel='a',fdot=null,fcurve=false,fchain=true,fundo=[],ftext='',ffile=null;
 try{const q=JSON.parse(localStorage.getItem('kronglang-fontfile'));if(q)ffile={name:q.name,data:Uint8Array.from(atob(q.data),c=>c.charCodeAt(0)).buffer}}catch(e){}
-const FDEF={scope:null,letters:null,style:'latin',seed:1,w:40,on:false,rtl:false,edits:{},more:0,curve:0,slant:0,wide:100,tall:100,pen:0,space:100,ends:'round',topline:false,marks:false};
-const fcfg=()=>({...FDEF,...L().font});
-const FSLIDE=[['w','Thickness',15,80],['pen','Calligraphy pen',0,80],['curve','Curviness',-100,100],['more','Detail',-1,2],['slant','Slant',-30,30],['wide','Width',60,150],['tall','Height',70,130],['space','Letter spacing',60,180]];
+const FDEF={scope:null,letters:null,style:'latin',seed:1,w:40,on:false,rtl:false,edits:{},more:0,curve:0,slant:0,wide:100,tall:100,pen:0,space:100,ends:'round',topline:false,marks:false,feel:'auto'};
+let ftmp=null;/* a slider being dragged: previewed live, saved on release */
+const fcfg=()=>({...FDEF,...L().font,...ftmp});
+const FSLIDE=[['Pen and weight',[['w','Thickness',15,80,'Hairline to heavy'],['pen','Calligraphy pen',0,80,'0 is an even line; higher gives thick and thin strokes, like a broad nib']]],['Shape',[['curve','Curviness',-100,100,'Bends straight strokes one way or the other'],['more','Detail',-1,2,'Fewer or more strokes in each letter'],['slant','Slant',-30,30,'Lean left or right']]],['Size and spacing',[['wide','Width',60,150,'How wide each letter is'],['tall','Height',70,130,'How tall each letter is'],['space','Letter spacing',60,180,'Gap between letters']]]];
+const FLOOKKEYS=['style','w','pen','curve','more','slant','wide','tall','space','ends','topline','marks','rtl','feel'];
+const FFEEL=[['auto','Mixed'],['round','Round'],['angular','Angular'],['boxy','Boxy']];
 const FLOOK={'Clean alphabet':{style:'latin',w:36},'Brush scroll':{style:'soft',w:55,ends:'brush',curve:30},'Desert calligraphy':{style:'flow',w:52,pen:65,rtl:true},'Stone carving':{style:'rune',w:42,ends:'square'},'Temple':{style:'deva',w:40,curve:40,ends:'round'},'Old book':{style:'latin',w:38,pen:50,ends:'serif'},'Alien circuit':{style:'block',w:24,ends:'square',marks:true},'Rounded kids book':{style:'latin',w:60,curve:30,ends:'round',wide:110},'Neon sign':{style:'soft',w:30,curve:60,ends:'round',tall:115},'Tall and narrow':{style:'rune',w:30,wide:70,tall:130,ends:'square'},'Ink and quill':{style:'flow',w:34,pen:75,slant:22,ends:'brush',curve:40},'Carved tablet':{style:'block',w:60,ends:'square',wide:110},'Scribe':{style:'deva',w:34,pen:50,ends:'serif'},'Wobbly hand-drawn':{style:'latin',w:44,curve:90,more:1,slant:8},'Minimal thin':{style:'latin',w:16,wide:90},'Secret code':{style:'block',w:20,more:2,marks:true,ends:'square'},'Elven':{style:'flow',w:28,pen:40,slant:18,curve:60,tall:120,ends:'brush'}};
 const fset=(o,what='script change')=>{change(what,l=>l.font={...fcfg(),...o},'');flash=null};
 const fchars=()=>{const c=fcfg();return c.letters?.length?[...new Set(c.letters)].sort((a,b)=>a.localeCompare(b)):fchars0()};
@@ -2026,18 +2070,92 @@ const fletters=l=>{const w=Object.values(l.words||{}).map(w=>spell(l,w)).join(''
 const fchars0=()=>[...new Set([...'abcdefghijklmnopqrstuvwxyz',...Object.values(L().words||{}).map(w=>sp(w)).join('').toLowerCase().normalize('NFC')].filter(c=>/\p{L}/u.test(c)))].sort();
 function frand(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 /* a stroke is [x1,y1,x2,y2] or [x1,y1,x2,y2,bendX,bendY] on a 0–4 × 0–6 grid; y=5 is the baseline */
-function fgen(ch,c){const r=frand(c.style+c.seed+ch),n=k=>Math.floor(r()*k),pick=a=>a[n(a.length)];let s=[];
+/* Romanized: each seed gets a "personality" (feel, proportions, habits) so alphabets read as different typefaces */
+const FPERS={};
+function fpers(c){const key=c.seed+'|'+(c.feel||'auto');if(FPERS[key])return FPERS[key];
+ const r=frand('latin'+c.seed+'#P'),n=k=>Math.floor(r()*k),pick=a=>a[n(a.length)];
+ const f0=pick(['round','round','angular','boxy','mixed']),W=()=>.25+r();
+ const P={feel:c.feel&&c.feel!='auto'?c.feel:f0,xh:pick([2,2,3]),asc:pick([0,1,1]),mir:pick([.05,.08,.15,.3,.92]),mix:.1+r()*.25,
+  fam:{stem:W(),sb:W()*1.6,bowl:W()*1.2,arch:W()*1.2,diag:W(),snake:W()*.7},
+  cross:r(),flag:r(),foot:r(),tail:r(),dot:pick(['dot','dot','bar'])};
+ if(Object.keys(FPERS).length>40)for(const k in FPERS)delete FPERS[k];
+ return FPERS[key]=P}
+function flatin(r,c){const P=fpers(c),n=k=>Math.floor(r()*k),pick=a=>a[n(a.length)],T=P.xh,A=P.asc,M=(T+5)/2,s=[];
+ const feel=r()<P.mix?pick(['round','angular','boxy']):(P.feel=='mixed'?pick(['round','angular','boxy']):P.feel);
+ /* a bump from (x,y1) to (x,y2) that peaks at x=pk: curved, pointed or square depending on the feel */
+ const bump=(x,y1,y2,pk)=>feel=='round'?[[x,y1,x,y2,2*pk-x,(y1+y2)/2]]:feel=='angular'?(h=>[[x,y1,pk,y1+h],[pk,y1+h,pk,y2-h],[pk,y2-h,x,y2]])((y2-y1)*.3):[[x,y1,pk,y1],[pk,y1,pk,y2],[pk,y2,x,y2]];
+ const lump=(y,x1,x2,pk)=>feel=='round'?[[x1,y,x2,y,(x1+x2)/2,2*pk-y]]:feel=='angular'?[[x1,y,x1+1,pk],[x1+1,pk,x2-1,pk],[x2-1,pk,x2,y]]:[[x1,y,x1,pk],[x1,pk,x2,pk],[x2,pk,x2,y]];
+ const oval=(a,b,l,rr)=>feel=='round'?[[2,a,2,b,2*l-2,(a+b)/2],[2,a,2,b,2*rr-2,(a+b)/2]]:feel=='angular'?(m=>[[l+1,a,rr-1,a],[rr-1,a,rr,m],[rr,m,rr-1,b],[rr-1,b,l+1,b],[l+1,b,l,m],[l,m,l+1,a]])((a+b)/2):[[l,a,rr,a],[rr,a,rr,b],[rr,b,l,b],[l,b,l,a]];
+ const w=P.fam,tot=Object.values(w).reduce((a,b)=>a+b,0);let t=r()*tot,fam='stem';for(const k in w){if((t-=w[k])<0){fam=k;break}}
+ const top=()=>pick([A,A,T,T,T]),stemTop=top();
+ if(fam=='stem'){const x=pick([0,1,2,2,3,4]),k=pick(['i','i','l','t','f','j','l']);
+  if(k=='i'||k=='j'){s.push([x,T,x,k=='j'?5.2:5]);if(k=='j')s.push([x,5.2,x-1.6,6.1,x,6.2]);s.push(P.dot=='bar'?[x-.6,T-1.1,x+.6,T-1.1]:[x,T-1.1,x,T-1.1])}
+  else if(k=='l'){s.push(r()<P.tail?[x,A,x,4,x,5]:[x,A,x,5]);if(r()<P.tail)s.push([x,4,Math.min(4,x+2),5,x,5.3]);if(P.foot>.6&&r()<.5)s.push([x-1,5,x+1,5])}
+  else if(k=='t'){s.push([x,A+1,x,5],[x-1.2,T,x+1.4,T]);if(r()<P.tail)s.push([x,5,x+1.6,5])}
+  else{s.push([x,A+1.3,x,5],[x,A+1.3,x+2,A,x+.2,A-.3],[x-1.2,T,x+1.4,T])}}
+ else if(fam=='sb'){const d=stemTop==T&&r()<.4,y1=stemTop==A?T:stemTop,y2=d?4:5,pk=pick([3,4,4]);
+  s.push([0,stemTop==A?A:T,0,d?6:5]);s.push(...bump(0,y1,y2,pk));
+  if(!d&&stemTop!=A&&r()<.4)s.push([0,M,pk,M]);
+  if(r()<P.flag*.6&&stemTop==A)s.push([0,A,-.9,A+.8]);
+  if(r()<P.foot*.5)s.push([0,d?6:5,1.2,d?6:5])}
+ else if(fam=='bowl'){const k=pick(['o','o','c','c','e','a','g','q']);
+  if(k=='o')s.push(...oval(T,5,0,4));
+  else if(k=='c'){s.push(...bump(3.6,T+.2,4.8,0))}
+  else if(k=='e'){s.push(...bump(4,T,5,0),[0,M,4,M])}
+  else if(k=='a'){s.push(...oval(T,5,0,3.2),[4,T,4,5])}
+  else if(k=='g'){s.push(...oval(T,4.2,0,3.2),[4,T,4,5.4],...lump(5.4,4,.6,6.4).map(q=>q))}
+  else{s.push(...oval(T,5,0,3.2),[4,T,4,6])}
+  }
+ else if(fam=='arch'){const k=pick(['n','n','h','m','r','u','u','v']),top=k=='h'?A:T;
+  if(k=='n'||k=='h'){s.push([0,top,0,5],...lump(T+1.1,0,4,T-.1),[4,T+1.1,4,5])}
+  else if(k=='m'){s.push([0,T,0,5],...lump(T+1,0,2,T),[2,T+1,2,5],...lump(T+1,2,4,T),[4,T+1,4,5])}
+  else if(k=='r'){s.push([0,T,0,5],[0,T+1.2,3.4,T+.4,1,T-.3]);if(r()<P.foot)s.push([-.5,5,.9,5])}
+  else if(k=='u'){s.push([0,T,0,4],...lump(4,0,4,6),[4,T,4,5])}
+  else{s.push([0,T,0,3.6],[0,3.6,2,5],[2,5,4,3.6],[4,3.6,4,T])}}
+ else if(fam=='diag'){const k=pick(['v','x','y','z','k','w','A','N','K']);
+  if(k=='v')s.push([0,T,2,5],[2,5,4,T]);
+  else if(k=='x')s.push([0,T,4,5],[4,T,0,5]);
+  else if(k=='y')s.push([0,T,2,5.2],[4,T,.8,6.2]);
+  else if(k=='z')s.push([0,T,4,T],[4,T,0,5],[0,5,4,5]);
+  else if(k=='k')s.push([0,A,0,5],[4,T,0,M+.2],[1.2,M-.1,4,5]);
+  else if(k=='w')s.push([0,T,1,5],[1,5,2,T+1],[2,T+1,3,5],[3,5,4,T]);
+  else if(k=='A')s.push([0,5,2,A],[2,A,4,5],[.9,M+.6,3.1,M+.6]);
+  else if(k=='N')s.push([0,5,0,T],[0,T,4,5],[4,5,4,T]);
+  else s.push([0,A,0,5],[0,M,4,T],[1,M-.3,4,5])}
+ else{const k=pick(['s','s','three','zig']);
+  if(k=='three')s.push(...bump(.4,T,M,3.8),...bump(.4,M,5,4));
+  else if(k=='zig'||feel!='round'&&r()<.6)s.push(...(feel=='boxy'?[[4,T,0,T],[0,T,0,M],[0,M,4,M],[4,M,4,5],[4,5,0,5]]:[[4,T,.3,T+.7],[.3,T+.7,3.7,5-.7],[3.7,5-.7,0,5]]));
+  else s.push([3.8,T+.5,2,M,-.7,T-.5],[2,M,.2,4.6,4.8,5.5])}
+ if(r()<P.mir)for(const a of s){a[0]=4-a[0];a[2]=4-a[2];if(a[4]!=null)a[4]=4-a[4]}
+ return s.map(a=>a.map(v=>Math.round(v*10)/10))}
+function fgen(ch,c,salt=0){const r=frand(c.style+c.seed+ch+(salt?'~'+salt:'')),n=k=>Math.floor(r()*k),pick=a=>a[n(a.length)];let s=[];
  if(c.style=='rune'){const x=pick([0,1,2]);s=[[x,1,x,5]];for(let i=1+n(3);i--;){const y=1+n(5);s.push([x,y,pick([3,4]),Math.max(1,Math.min(5,y+pick([-2,-1,0,1,2])))])}}
  else if(c.style=='soft'){for(let i=2+n(3);i--;){const t=n(4),y=1+n(4),x=n(3);s.push(t==0?[0,y,4,y,2,y-1]:t==1?[x+1,1,x,5,x+2,3]:t==2?[x,y,x+2,y+1,x+2,y-1]:[x+1,y,x+2,y+1])}}
  else if(c.style=='flow'){s=[[0,4,4,4]];const x=n(2),y=1+n(3);s.push(pick([[[x+2,4,x,y,x+3,y-1]],[[x+1,4,x+1,1]],[[x,4,x+2,4,x+1,y-1]],[[3,4,1,6,4,6]],[[x+2,4,x,3,x+3,1],[x,3,x+2,4,x,5]]]).flat?[x+2,4,x,y,x+3,y-1]:[]);
   const k=n(5);s=[[0,4,4,4],...[[[x+2,4,x,y,x+3,y-1]],[[x+1,4,x+1,1]],[[x,4,x+2,4,x+1,y-1]],[[3,4,1,6,4,6]],[[x+2,4,x,3,x+3,1],[x,3,x+2,4,x,5]]][k]];for(let i=n(4),j=0,dy=pick([0,6]);j<i&&j<3;j++)s.push([1+j,dy,1+j,dy])}
  else if(c.style=='deva'){const x=pick([1,3]);s=[[0,1,4,1],[x,1,x,5]];for(let i=1+n(2);i--;){const y=2+n(2),o=x==1?3:0;s.push(pick([[x,y,o,y+2,o,y],[x,y,x,y+2,o+(o-x),y+1],[o,y,x,y+1,o,y+2],[o,y,o,5]]))}}
  else if(c.style=='block'){s=[pick([[0,1,4,1],[0,5,4,5]]),pick([[0,1,0,5],[4,1,4,5],[2,1,2,5]])];for(let i=1+n(3);i--;){const x=n(3),y=1+n(4);s.push(pick([[x,y,x+2,y],[x+1,y,x+1,y+1],[0,y,4,y]]))}}
- else{const x=pick([0,0,4]),o=4-x,top=pick([0,2,2]);s=[[x,top,x,pick([5,5,6])]];const bowl=(a,b)=>[x,a,x,b,o+(o-x)*.5,(a+b)/2];for(let i=1+n(2);i--;)s.push(pick([bowl(2,5),bowl(2,4),bowl(3,5),[x,2+n(3),o,2+n(3)],[x,3,o,5],[x,2,o,2,2,0]]))}
+ else s=flatin(r,c)
  if(c.more>0)for(let i=c.more;i--;){const x=n(3),y=1+n(4);s.push(pick([[x,y,x+1,y],[x+1,y,x+2,y+1],[x+1,y,x+1,y]]))}else if(c.more<0&&s.length>2)s=s.slice(0,-1);
  if(c.topline&&c.style!='deva')s.push([0,1,4,1]);if(c.marks){const x=1+n(3);s.push([x,0,x,0])}
  return s}
-const fglyph=(ch,c=fcfg())=>c.edits[ch]||fgen(ch,c);
+/* no two letters alike: every letter is checked against the ones before it and redrawn (with a fixed, repeatable twist) if it is too close */
+const fcells=s=>{const k=new Set();for(const[x,y,X,Y,bx,by]of s)for(let i=0;i<=16;i++){const t=i/16,u=1-t;k.add(Math.round((bx==null?x+(X-x)*t:u*u*x+2*u*t*bx+t*t*X)*2)+','+Math.round((bx==null?y+(Y-y)*t:u*u*y+2*u*t*by+t*t*Y)*2))}return k};
+const fcdist=(A,B)=>{let d=0;for(const x of A)if(!B.has(x))d++;for(const x of B)if(!A.has(x))d++;return d};
+const fneed=t=>t<40?5:t<100?3:1;
+const FUC=new Map();
+function funiq(c,chars){const k=[c.style,c.seed,c.more,c.topline,c.marks,c.feel,chars.join(''),JSON.stringify(c.edits)].join('|');if(FUC.has(k))return FUC.get(k);
+ const v={},seen=[],order=[...chars].sort((a,b)=>a.codePointAt(0)-b.codePointAt(0));
+ for(const ch of order)if(c.edits[ch])seen.push(fcells(c.edits[ch]));
+ for(const ch of order){if(c.edits[ch])continue;let best,bc,bd=-1;
+  for(let t=0;t<200;t++){const g=fgen(ch,c,t),cl=fcells(g);let d=Infinity;for(const o of seen){d=Math.min(d,fcdist(cl,o));if(d<fneed(t)&&d<=bd)break}
+   if(d>bd){bd=d;best=g;bc=cl}if(d>=fneed(t))break}
+  v[ch]=best;seen.push(bc)}
+ if(FUC.size>12)FUC.clear();FUC.set(k,v);return v}
+const fglyph=(ch,c=fcfg())=>{if(c.edits[ch])return c.edits[ch];const cs=fchars();return cs.includes(ch)?funiq(c,cs)[ch]:fgen(ch,c)};
+/* a single fresh letter that does not match any other letter */
+function fnew(ch){const c=fcfg(),taken=fchars().filter(x=>x!=ch).map(x=>fcells(fglyph(x,c)));let best,bd=-1;
+ for(let t=0;t<200;t++){const g=fgen(ch,{...c,seed:Math.random()}),cl=fcells(g),d=Math.min(99,...taken.map(o=>fcdist(cl,o)));if(d>=5)return g;if(d>bd){bd=d;best=g}}return best}
 const fpts=(a,sc)=>{const[x,y,X,Y,bx,by]=a;return Array.from({length:bx==null?2:9},(_,i,q)=>{const t=i/(bx==null?1:8),u=1-t;return sc(bx==null?x+(X-x)*t:u*u*x+2*u*t*bx+t*t*X,bx==null?y+(Y-y)*t:u*u*y+2*u*t*by+t*t*Y)})};
 const fpath=a=>a[4]==null?`M${a[0]} ${a[1]}L${a[2]+.001} ${a[3]}`:`M${a[0]} ${a[1]}Q${a[4]} ${a[5]} ${a[2]} ${a[3]}`;
 /* one outline routine for both the screen and the font file, so they always match */
@@ -2076,17 +2194,23 @@ function fprompt(){const n=l=>Object.keys(l.words||{}).length;return head('Scrip
  <div class="presets">${langs.map((l,i)=>`<button data-fscope="${i}" ${n(l)?'':'disabled'}><b>${esc(l.name)}${i==cur?' (open now)':''}</b><br><small>${n(l)?fletters(l).length+' letters from '+n(l)+' words':'No words yet'}</small></button>`).join('')}</div>
  <p class="mut"><small>Saved or imported languages appear here too. Import one from Export &amp; save.</small></p>`}
 function scriptPage(){const c=fcfg(),chars=fchars();if(c.scope==null)return fprompt();if(!chars.includes(fsel))fsel=chars[0];
- const sounds=Object.keys(L().snd||{}).filter(x=>!chars.includes(x)&&/\p{L}/u.test(x)).slice(0,24),sample=ftext||Object.values(L().words||{}).slice(0,6).map(w=>sp(w)).join(' ');
- const dots=[];for(let y=0;y<7;y++)for(let x=0;x<5;x++)dots.push(`<circle data-fdot="${x},${y}" cx="${x}" cy="${y}" r=".45" fill="transparent"/><circle cx="${x}" cy="${y}" r="${fdot==x+','+y?.22:.08}" fill="currentColor" pointer-events="none"/>`);
+ const sounds=Object.keys(L().snd||{}).filter(x=>!chars.includes(x)&&/\p{L}/u.test(x)).slice(0,24),sample=fsample();
+ const dots=[],cur=Object.keys(FLOOK).find(k=>FLOOKKEYS.every(q=>c[q]===({...FDEF,...FLOOK[k]})[q]));for(let y=0;y<7;y++)for(let x=0;x<5;x++)dots.push(`<circle data-fdot="${x},${y}" cx="${x}" cy="${y}" r=".45" fill="transparent"/><circle cx="${x}" cy="${y}" r="${fdot==x+','+y?.22:.08}" fill="currentColor" pointer-events="none"/>`);
  const btn=(a,v,t,on)=>`<button data-${a}="${v}" class="${on?'on':''}">${t}</button>`;
- return head('Script','Pick a look, adjust it, then fix only the letters you want to.')
+ return head('Script','Make a new script or pick a look, fine-tune it, then fix only the letters you want to.')
  +`<div class="fprev">${fline(sample)}<input data-ftext value="${esc(ftext)}" placeholder="Type to test your letters" aria-label="Test text"></div>
- <h2>Looks</h2><div class="row">${Object.keys(FLOOK).map(k=>btn('flook',k,k)).join('')}<button class="main" data-f="surprise">Surprise me</button><button data-f="shuffle">New letters, same look</button></div>
+ <h2>Make a new script</h2><p class="mut">These invent new letters. Letters you edited by hand are kept, and no two letters are ever the same.</p>
+ <div class="fgen"><button class="main" data-f="surprise"><b>Surprise me</b><small>A whole new script: new letter shapes and a new look.</small></button><button data-f="shuffle"><b>New letters, same look</b><small>Redraws every letter. Keeps your style, thickness and other settings.</small></button></div>
+ <h2>Looks</h2><p class="mut">Ready-made looks. Picking one sets the script type, pen, thickness and line ends in one go. It does not invent anything new, so use Make a new script for that. ${cur?'Now using <b>'+esc(cur)+'</b>.':'Your settings are custom.'}</p>
+ <div class="plist flooks">${Object.entries(FLOOK).map(([k,o])=>`<button data-flook="${esc(k)}" class="${cur==k?'on':''}"><b>${esc(k)}</b><small>${FSTY[o.style][0]}${o.ends&&o.ends!='round'?', '+o.ends+' ends':''}</small></button>`).join('')}</div>
  <details class="fold" data-fold="set"${openG.has('fset')?' open':''}><summary><h3>Adjust the look</h3></summary>
  <div class="presets">${Object.entries(FSTY).map(([k,[n,d]])=>`<button data-fsty="${k}" class="${c.style==k?'on':''}"><b>${n}</b><br><small>${d}</small></button>`).join('')}</div>
- <div class="fsl">${FSLIDE.map(([k,t,a,b])=>`<label>${t}<input type="range" min="${a}" max="${b}" value="${c[k]}" data-fs="${k}"></label>`).join('')}</div>
+ ${FSLIDE.map(([g,ls])=>`<h4 class="fgh">${g}</h4><div class="fsl">${ls.map(([k,t,lo,hi,tip])=>`<label class="fsr"><span class="fst"><b>${t}</b><output data-fo="${k}">${c[k]}</output></span><input type="range" min="${lo}" max="${hi}" value="${c[k]}" data-fs="${k}" aria-label="${t}"><small>${tip}</small></label>`).join('')}</div>`).join('')}
+ ${c.style=='latin'?`<h4 class="fgh">Romanized letter feel</h4><div class="row">${FFEEL.map(([k,t])=>btn('ffeel',k,t,c.feel==k)).join('')}</div><p class="mut"><small>Mixed lets each new script choose its own. Round, angular and boxy force the bowls and curves one way.</small></p>`:''}
+ <h4 class="fgh">Line ends and extras</h4>
  <div class="row">Line ends ${['round','square','brush','serif'].map(k=>btn('fend',k,cap(k),c.ends==k)).join('')}</div>
- <div class="row">${[['topline','Top bar'],['marks','Dots above'],['rtl','Right to left']].map(([k,t])=>`<label><input type="checkbox" data-fchk="${k}"${c[k]?' checked':''}> ${t}</label>`).join('')}</div></details>
+ <div class="row">${[['topline','Top bar'],['marks','Dots above'],['rtl','Right to left']].map(([k,t])=>`<label><input type="checkbox" data-fchk="${k}"${c[k]?' checked':''}> ${t}</label>`).join('')}</div>
+ <div class="row"><button data-f="resetlook">Reset these adjustments</button><small>Puts sliders, line ends and extras back to normal. Keeps your script type and letters.</small></div></details>
  <div class="row"><label><input type="checkbox" data-fchk="on"${c.on?' checked':''}> Show my language in this script</label></div>
  <h2>Letter workshop</h2><p class="mut">Pick a letter at the bottom, then shape it with the tools. Changes show in the preview above.</p><div class="workshop">${fwork()}</div>
  <div class="row"><label>Add a letter <input data-fadd size="3" maxlength="4" placeholder="e.g. ŋ" aria-label="Add a letter"></label>${sounds.length?`<span>or a sound of this language: ${sounds.map(x=>`<button data-faddc="${esc(x)}">${esc(x)}</button>`).join(' ')}</span>`:''}</div>
@@ -2094,12 +2218,15 @@ function scriptPage(){const c=fcfg(),chars=fchars();if(c.scope==null)return fpro
  <h2>Font file</h2><p class="mut">Download your letters as a font, or load any .ttf, .otf or .woff file.</p><div class="row"><button class="main" data-f="export">Download font</button><label>Load a font <input type="file" accept=".ttf,.otf,.woff,.woff2" data-fload></label>${ffile?`<button data-f="unload">Stop using ${esc(ffile.name)}</button>`:''}</div>`}
 const fedit=g=>{fredo=[];fundo.push([fsel,fcfg().edits[fsel]]);const e={...fcfg().edits};if(g)e[fsel]=g;else delete e[fsel];fset({edits:e},'letter “'+fsel+'”')};
 const flook=o=>fset({...FDEF,...o,edits:fcfg().edits,seed:fcfg().seed,scope:fcfg().scope,letters:fcfg().letters,on:true});
+const fsample=()=>ftext||Object.values(L().words||{}).slice(0,6).map(w=>sp(w)).join(' ');
 const fpick=a=>a[Math.floor(Math.random()*a.length)];
 document.addEventListener('click',e=>{if(e.target.closest('[data-fold="set"]>summary')){openG.has('fset')?openG.delete('fset'):openG.add('fset');return}
- const t=e.target.closest('[data-fsty],[data-flook],[data-fend],[data-fpiece],[data-fmove],[data-fch],[data-ftool],[data-fscope],[data-faddc],[data-f],[data-fdot],[data-fdel]');if(!t)return;const d=t.dataset,g=()=>fglyph(fsel).map(a=>[...a]);
+ const t=e.target.closest('[data-fsty],[data-ffeel],[data-flook],[data-fend],[data-fpiece],[data-fmove],[data-fch],[data-ftool],[data-fscope],[data-faddc],[data-f],[data-fdot],[data-fdel]');if(!t)return;const d=t.dataset,g=()=>fglyph(fsel).map(a=>[...a]);
  if(d.f=='redo'){const u=fredo.pop();if(u){const keep=[...fredo];fsel=u[0];fpick_=-1;fedit(u[1]);fredo=keep}}
  else if(d.fsty)fset({style:d.fsty,on:true});
  else if(d.flook)flook(FLOOK[d.flook]);
+ else if(d.ffeel)fset({feel:d.ffeel,on:true});
+ else if(d.f=='resetlook'){const c=fcfg();fset({...FDEF,style:c.style,seed:c.seed,edits:c.edits,scope:c.scope,letters:c.letters,rtl:c.rtl,on:c.on})}
  else if(d.fend)fset({ends:d.fend});
  else if(d.fscope){const all=d.fscope=='all',l=langs[+d.fscope];fset({scope:all?'all':l.name,letters:all?null:fletters(l)});fsel=fchars()[0]}
  else if(d.faddc){const c=fchars();fset({letters:[...c,d.faddc]});fsel=d.faddc}
@@ -2111,11 +2238,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-fold="set"]>sum
  else if(d.fmove){const[dx,dy]={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[d.fmove],n=g().map(a=>a.map((v,i)=>v+(i%2?dy:dx)));if(n.every(a=>a.slice(0,4).every((v,i)=>v>=0&&v<=(i%2?6:4))))fedit(n)}
  else if(d.fdot){if(!fdot||fdot==d.fdot)fdot=fdot?null:d.fdot;else{const[x,y]=fdot.split(',').map(Number),[X,Y]=d.fdot.split(',').map(Number);fdot=fchain?d.fdot:null;fedit([...g(),fcurve?[x,y,X,Y,(x+X)/2+(Y-y)/2,(y+Y)/2-(X-x)/2]:[x,y,X,Y]])}}
  else if(d.fdel)fedit(g().filter((_,i)=>i!=d.fdel));
- else if(d.f=='surprise')fset({...FDEF,style:fpick(Object.keys(FSTY)),ends:fpick(['round','square','brush','serif']),w:25+Math.random()*35|0,pen:fpick([0,0,40,65]),curve:fpick([0,0,40,-40,80]),slant:fpick([0,0,15]),marks:Math.random()<.2,seed:Math.random(),edits:fcfg().edits,scope:fcfg().scope,letters:fcfg().letters,on:true});
+ else if(d.f=='surprise')fset({...FDEF,style:fpick(Object.keys(FSTY)),ends:fpick(['round','square','brush','serif']),w:25+Math.random()*35|0,pen:fpick([0,0,40,65]),curve:fpick([0,0,40,-40,80]),slant:fpick([0,0,15]),marks:Math.random()<.2,feel:'auto',seed:Math.random(),edits:fcfg().edits,scope:fcfg().scope,letters:fcfg().letters,on:true});
  else if(d.f=='shuffle')fset({seed:Math.random(),on:true});
  else if(d.f=='finish')fanchor=null;
  else if(d.f=='del'){fedit(g().filter((_,i)=>i!=fpick_));fpick_=-1}
- else if(d.f=='reroll')fedit(fgen(fsel,{...fcfg(),seed:Math.random()}));
+ else if(d.f=='reroll')fedit(fnew(fsel));
  else if(d.f=='mirror')fedit(g().map(a=>a.map((v,i)=>i%2?v:4-v)));
  else if(d.f=='upside')fedit(g().map(a=>a.map((v,i)=>i%2?6-v:v)));
  else if(d.f=='undo'){const u=fundo.pop();if(u){const keep=[...fredo,[u[0],fcfg().edits[u[0]]]];fsel=u[0];fpick_=-1;fanchor=null;fedit(u[1]);fundo.pop();fredo=keep}}
@@ -2124,8 +2251,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-fold="set"]>sum
  else if(d.f=='unload'){ffile=null;try{localStorage.removeItem('kronglang-fontfile')}catch(e){}}
  else if(d.f=='export'){const name=L().name+'-script.otf',blob=new Blob([fbuild()],{type:'font/otf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
  show()});
+document.addEventListener('input',e=>{const k=e.target.dataset?.fs;if(!k)return;ftmp={[k]:+e.target.value};const o=document.querySelector(`[data-fo="${k}"]`);if(o)o.textContent=e.target.value;const p=document.querySelector('.fprev .fline');if(p)p.outerHTML=fline(fsample())});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
- if(d.fs)fset({[d.fs]:+t.value,on:true});else if('ftext'in d)ftext=t.value;else if(d.fchk=='curve2'){fcurve=t.checked;return}else if(d.fchk)fset({[d.fchk]:t.checked});
+ if(d.fs){ftmp=null;fset({[d.fs]:+t.value,on:true})}else if('ftext'in d)ftext=t.value;else if(d.fchk=='curve2'){fcurve=t.checked;return}else if(d.fchk)fset({[d.fchk]:t.checked});
  else if('fsnap'in d)fsnap=+t.value;else if('fadd'in d){const n=[...t.value.normalize('NFC')].filter(x=>/\p{L}/u.test(x));if(n.length){fset({letters:[...fchars(),...n]});fsel=n[0]}}else if('fcopy'in d){if(t.value)fedit(fglyph(t.value).map(a=>[...a]))}
  else if('fload'in d&&t.files[0]){ffile={name:t.files[0].name,data:await t.files[0].arrayBuffer()};try{localStorage.setItem('kronglang-fontfile',JSON.stringify({name:ffile.name,data:btoa(Array.from(new Uint8Array(ffile.data),b=>String.fromCharCode(b)).join(''))}))}catch(e){note='Font loaded, but too big to remember after closing.'}}
  else return;show()});
@@ -2204,4 +2332,199 @@ PAGES.script=['Script',scriptPage];ICONS.script=ICONS.ipa;TOOLS.unshift('script'
 {const draw=show;show=function(){draw();fapply();fmodal()}}
 show();
 </script>
+
+<script id="kron-script-addon">
+(function () {
+    if (window.__kronScriptAddonLoaded) return;
+    window.__kronScriptAddonLoaded = true;
+
+    // Toggle .scripted and .rtl classes on <html> based on active language script settings
+    window.applyKronScriptClasses = function (lang) {
+        const root = document.documentElement;
+        const hasScript = Boolean(lang && lang.script && Object.keys(lang.script.glyphs || {}).length > 0);
+        root.classList.toggle('scripted', hasScript);
+        root.classList.toggle('rtl', Boolean(hasScript && lang.script.rtl));
+    };
+
+    // Build an OpenType font URL from { [charOrKey]: svgPathData } using opentype.js if available
+    window.buildKronOpenTypeUrl = function (glyphPaths, fontName = 'KronScript') {
+        if (typeof opentype === 'undefined') return null;
+        const notdef = new opentype.Path();
+        notdef.moveTo(100, 0);
+        notdef.lineTo(100, 700);
+        notdef.lineTo(500, 700);
+        notdef.lineTo(500, 0);
+        notdef.closePath();
+
+        const glyphs = [
+            new opentype.Glyph({
+                name: '.notdef',
+                unicode: 0,
+                advanceWidth: 600,
+                path: notdef,
+            }),
+        ];
+
+        for (const [ch, d] of Object.entries(glyphPaths || {})) {
+            if (!ch || !d) continue;
+            const code = ch.codePointAt(0);
+            if (!code) continue;
+            const p = new opentype.Path();
+            // Basic move/line/curve parser for normalized 0..1000 path strings
+            const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+/g) || [];
+            let i = 0;
+            let cmd = '';
+            while (i < tokens.length) {
+                if (/^[a-zA-Z]$/.test(tokens[i])) {
+                    cmd = tokens[i++];
+                }
+                if (cmd === 'M' || cmd === 'm') {
+                    const x = parseFloat(tokens[i++]);
+                    const y = 1000 - parseFloat(tokens[i++]);
+                    if (!Number.isNaN(x) && !Number.isNaN(y)) p.moveTo(x, y);
+                } else if (cmd === 'L' || cmd === 'l') {
+                    const x = parseFloat(tokens[i++]);
+                    const y = 1000 - parseFloat(tokens[i++]);
+                    if (!Number.isNaN(x) && !Number.isNaN(y)) p.lineTo(x, y);
+                } else if (cmd === 'Q' || cmd === 'q') {
+                    const x1 = parseFloat(tokens[i++]);
+                    const y1 = 1000 - parseFloat(tokens[i++]);
+                    const x = parseFloat(tokens[i++]);
+                    const y = 1000 - parseFloat(tokens[i++]);
+                    if ([x1, y1, x, y].every((n) => !Number.isNaN(n))) p.quadraticCurveTo(x1, y1, x, y);
+                } else if (cmd === 'C' || cmd === 'c') {
+                    const x1 = parseFloat(tokens[i++]);
+                    const y1 = 1000 - parseFloat(tokens[i++]);
+                    const x2 = parseFloat(tokens[i++]);
+                    const y2 = 1000 - parseFloat(tokens[i++]);
+                    const x = parseFloat(tokens[i++]);
+                    const y = 1000 - parseFloat(tokens[i++]);
+                    if ([x1, y1, x2, y2, x, y].every((n) => !Number.isNaN(n))) p.curveTo(x1, y1, x2, y2, x, y);
+                } else if (cmd === 'Z' || cmd === 'z') {
+                    p.closePath();
+                    cmd = '';
+                } else {
+                    i++;
+                }
+            }
+            glyphs.push(
+                new opentype.Glyph({
+                    name: 'u' + code.toString(16).toUpperCase(),
+                                   unicode: code,
+                                   advanceWidth: 700,
+                                   path: p,
+                })
+            );
+        }
+
+        const font = new opentype.Font({
+            familyName: fontName,
+            styleName: 'Regular',
+            unitsPerEm: 1000,
+            ascender: 800,
+            descender: -200,
+            glyphs,
+        });
+        const blob = new Blob([font.toArrayBuffer()], { type: 'font/opentype' });
+        return URL.createObjectURL(blob);
+    };
+})();
+</script>
+
+
+<script id="kron-script-and-font-sync">
+(function () {
+    if (window.__kronScriptAndFontSync) return;
+    window.__kronScriptAndFontSync = true;
+
+    // Look-specific generator presets to make "Make a new script" & "Looks" feel distinct
+    const LOOK_PROFILES = {
+        'clean alphabet': { curveBias: 0.35, angleSnap: 15, slant: 0, ligatureHook: false, gridSnap: 0 },
+        'brush scroll': { curveBias: 0.75, angleSnap: 0, slant: 6, ligatureHook: true, gridSnap: 0 },
+        'desert calligraphy': { curveBias: 0.8, angleSnap: 0, slant: -12, ligatureHook: true, gridSnap: 0 },
+        'stone carving': { curveBias: 0.05, angleSnap: 30, slant: 0, ligatureHook: false, gridSnap: 50 },
+        'temple': { curveBias: 0.3, angleSnap: 45, slant: 0, ligatureHook: false, gridSnap: 25 },
+        'old book': { curveBias: 0.45, angleSnap: 15, slant: 8, ligatureHook: false, gridSnap: 0 },
+        'alien circuit': { curveBias: 0.0, angleSnap: 90, slant: 0, ligatureHook: false, gridSnap: 100 },
+        'rounded kids book': { curveBias: 0.85, angleSnap: 0, slant: 0, ligatureHook: false, gridSnap: 0 },
+        'neon sign': { curveBias: 0.4, angleSnap: 45, slant: 10, ligatureHook: false, gridSnap: 0 },
+        'tall and narrow': { curveBias: 0.25, angleSnap: 15, slant: 0, ligatureHook: false, gridSnap: 0 },
+        'ink and quill': { curveBias: 0.7, angleSnap: 0, slant: 12, ligatureHook: true, gridSnap: 0 },
+        'carved tablet': { curveBias: 0.1, angleSnap: 45, slant: 0, ligatureHook: false, gridSnap: 50 },
+        'scribe': { curveBias: 0.55, angleSnap: 15, slant: 10, ligatureHook: true, gridSnap: 0 },
+        'wobbly hand-drawn': { curveBias: 0.65, angleSnap: 0, slant: 4, ligatureHook: false, gridSnap: 0 },
+        'minimal thin': { curveBias: 0.2, angleSnap: 45, slant: 0, ligatureHook: false, gridSnap: 25 },
+        'secret code': { curveBias: 0.15, angleSnap: 90, slant: 0, ligatureHook: false, gridSnap: 50 }
+    };
+
+    window.getKronLookProfile = function (lookName) {
+        const key = String(lookName || '').trim().toLowerCase();
+        return LOOK_PROFILES[key] || {
+            curveBias: 0.4,
+            angleSnap: 15,
+            slant: 0,
+            ligatureHook: false,
+            gridSnap: 0
+        };
+    };
+
+    window.snapKronPoint = function (x, y, profile) {
+        let sx = x;
+        let sy = y;
+        if (profile.gridSnap > 0) {
+            sx = Math.round(sx / profile.gridSnap) * profile.gridSnap;
+            sy = Math.round(sy / profile.gridSnap) * profile.gridSnap;
+        }
+        if (profile.slant) {
+            sx += (500 - sy) * Math.tan((profile.slant * Math.PI) / 180) * 0.25;
+        }
+        return [
+            Math.max(40, Math.min(960, Math.round(sx))),
+ Math.max(40, Math.min(960, Math.round(sy)))
+        ];
+    };
+
+    // Detect conlang output elements that might lack .con and tag them automatically
+    function syncConlangFontTargets() {
+        const hasCustomFont =
+        document.documentElement.classList.contains('scripted') ||
+        Boolean(window.__kronActiveFontUrl);
+
+        if (!hasCustomFont) return;
+
+        // 1. Target the large translated sentence line in the Translate card when followed by an IPA line ("/.../")
+        const candidates = document.querySelectorAll('h1, h2, h3, h4, p, div, span');
+        candidates.forEach((el) => {
+            if (el.children.length > 0) return;
+            if (el.closest('button, input, textarea, select, [data-ipa], [data-gloss]')) return;
+            const text = (el.textContent || '').trim();
+            if (!text || text.length > 240) return;
+            if (/^\/[^/]+\/$/.test(text)) return; // skip IPA lines
+            if (/^".*"$/.test(text)) return; // skip English glosses
+
+            // Check if an immediate next sibling is an IPA transcription line
+            const next = el.nextElementSibling;
+            const nextText = next ? (next.textContent || '').trim() : '';
+            if (/^\/.+\/$/.test(nextText)) {
+                el.classList.add('con', 'translation-output');
+            }
+        });
+    }
+
+    const observer = new MutationObserver(() => {
+        syncConlangFontTargets();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        syncConlangFontTargets();
+        if (document.body) {
+            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+    });
+
+    // Re-run whenever hash/tab changes
+    window.addEventListener('hashchange', () => setTimeout(syncConlangFontTargets, 30));
+})();
+</script>
+
 </body></html>

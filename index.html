@@ -141,7 +141,7 @@ h1{font-size:2rem}.specimen h1{font-size:2.6rem}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 /* presets vs settings */
 .presetbox{border:1px solid var(--ui);border-radius:12px;padding:1rem 1.2rem 1.2rem;margin:1.4rem 0}
-.presetbox>h2{margin:0}.presetbox h3{margin:1rem 0 .4rem;font-size:1.05rem}
+.presetbox>summary h2,.fold>summary h3{display:inline;margin:0}.fold{border-top:1px solid var(--line);padding:.8rem 0;margin-top:.4rem}summary{cursor:pointer}.presetbox h3{margin:1rem 0 .4rem;font-size:1.05rem}
 .sethead{margin-top:2.4rem}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.5rem}
 .plist button{text-align:left;line-height:1.35;padding:.5rem .7rem}.plist button small{display:block;line-height:1.3;margin-top:.1rem}
@@ -246,7 +246,11 @@ const HARM={i:['ɯ','u'],e:['o','ɤ'],'ɛ':['ɔ','o'],y:['u'],'ø':['o'],'æ':['
 for(const[i,,,row,,c]of EXTRA){if(c[0]=='N')NAS.push(i);if(c[0]=='L'){LIQ.push(i);FLOW.push(i);SON.push(i)}if(c[0]=='G'){GLD.push(i);FLOW.push(i);SON.push(i)}if(c[0]=='N')SON.push(i);
  if(c[0]=='F'){FRIC.push(i);OBS.push(i)}if(c[0]=='P'){STOPS.push(i);OBS.push(i)}if(c[0]=='A'){AFFR.push(i);OBS.push(i)}if(c.includes('v'))VOICED.push(i)}
 FRONT.push('iː','eː','ʏ','ɶ','ɘ');BACK.push('uː','oː','ɑ','ɒ','ɤ','ʌ');
-const CLASSES={C:x=>!isV(x),V:isV,N:x=>NAS.includes(x),L:x=>LIQ.includes(x),G:x=>GLD.includes(x),F:x=>FRIC.includes(x),P:x=>STOPS.includes(x)};
+const GROUP_DEF={nas:['Nasals (N)',()=>NAS],liq:['Liquids (L)',()=>LIQ],gld:['Glides (G)',()=>GLD],fric:['Fricatives (F)',()=>FRIC],stops:['Stops (P)',()=>STOPS],flow:['May be second in a start cluster',()=>FLOW],son:['Flowing sounds (sonorants)',()=>SON],sib:['May lead a cluster like “st”',()=>['s','ʃ']],voiced:['Voiced consonants',()=>VOICED],front:['Front vowels (harmony)',()=>null],back:['Back vowels (harmony)',()=>null],assim:['Nasal matching, sound>nasal',()=>Object.entries(HOMORG).map(a=>a.join('>'))],hmap:['Harmony swaps, vowel>vowel',()=>Object.entries(HARM).flatMap(([a,b])=>b.map(x=>a+'>'+x))]};
+const listed=v=>String(v||'').split(/[\s,]+/).filter(Boolean);
+function groups(l){const g={};for(const[k,[,d]]of Object.entries(GROUP_DEF))g[k]=l.groups?.[k]?listed(l.groups[k]):d();
+ g.assim=Object.fromEntries(g.assim.map(p=>p.split('>')).filter(p=>p[1]));return g}
+const CLASSES={C:x=>!isV(x),V:isV,N:(x,g)=>(g?.nas||NAS).includes(x),L:(x,g)=>(g?.liq||LIQ).includes(x),G:(x,g)=>(g?.gld||GLD).includes(x),F:(x,g)=>(g?.fric||FRIC).includes(x),P:(x,g)=>(g?.stops||STOPS).includes(x)};
 const bare=t=>t.replace(/[̀́̄̌]/g,'');
 const SMALL='i you he she we they this that and or but in on at to from with under for not no'.split(' ');
 
@@ -258,7 +262,7 @@ const race=(items,weight,salt)=>items.map(x=>[x,weight(x)]).filter(a=>a[1]>0).ma
 /* ───────── reading rules typed by the user ───────── */
 function tokens(str,l){const out=[],inv=Object.keys(l.snd).sort((a,b)=>b.length-a.length),all=Object.keys(S).sort((a,b)=>b.length-a.length);let s=untie(str);
  while(s){const k=CLASSES[s[0]]?s[0]:inv.find(x=>s.startsWith(x))||all.find(x=>s.startsWith(x));if(!k)return null;out.push(k);s=s.slice(k.length)}return out}
-const fits=(tok,x)=>CLASSES[tok]?CLASSES[tok](x):tok==x;
+const fits=(tok,x,g)=>CLASSES[tok]?CLASSES[tok](x,g):tok==x;
 const vowelTok=t=>t=='V'||isV(t);
 function parsePattern(str,l){const t=tokens(str,l);if(!t)return null;const a=t.findIndex(vowelTok);if(a<0)return null;let b=a;while(b+1<t.length&&vowelTok(t[b+1]))b++;
  if(t.slice(b+1).some(vowelTok))return null;return[...t.slice(0,a).map((k,i)=>({k,r:'o',i})),...t.slice(a,b+1).map((k,i)=>({k,r:'n',i})),...t.slice(b+1).map((k,i)=>({k,r:'c',i}))]}
@@ -266,40 +270,48 @@ const banList=l=>l.ban.split(/[\s,]+/).filter(Boolean).map(raw=>({raw,start:raw.
 const entries=(str,l)=>str.split(/[\s,]+/).filter(Boolean).map(x=>tokens(x,l)).filter(Boolean);
 /* a listed cluster such as str licenses each neighbouring pair in it */
 const pairs=(str,l)=>entries(str,l).flatMap(t=>t.slice(1).map((b,i)=>t[i]+' '+b));
-function rules(l){return{ban:banList(l),allow:pairs(l.allow,l),allowCoda:pairs(l.allowCoda,l),banOnset:entries(l.banOnset,l),banCoda:entries(l.banCoda,l),codas:entries(l.codaList,l).flat(),pats:l.patterns.filter(p=>p[1]>0).map(([s,w])=>({s,w,slots:parsePattern(s,l)})).filter(p=>p.slots)}}
+function rules(l){return{g:groups(l),ban:banList(l),allow:pairs(l.allow,l),allowCoda:pairs(l.allowCoda,l),banOnset:entries(l.banOnset,l),banCoda:entries(l.banCoda,l),codas:entries(l.codaList,l).flat(),vp:pairs(l.vpairs||'',l),pats:l.patterns.filter(p=>p[1]>0).map(([s,w])=>({s,w,slots:parsePattern(s,l)})).filter(p=>p.slots)}}
 
 /* ───────── the one rule check used by the generator, the word joiner and the dictionary ───────── */
 function onsetOK(l,R_,a,b){if(R_.allow.includes(a+' '+b))return true;if(l.onset=='any')return true;if(l.onset=='none')return false;
- if(FLOW.includes(b)&&!SON.includes(a))return true;return l.onset=='sflow'&&['s','ʃ'].includes(a)&&(STOPS.includes(b)||NAS.includes(b)||FLOW.includes(b))}
+ if(R_.g.flow.includes(b)&&!R_.g.son.includes(a))return true;return l.onset=='sflow'&&R_.g.sib.includes(a)&&(R_.g.stops.includes(b)||R_.g.nas.includes(b)||R_.g.flow.includes(b))}
 function codaClusterOK(l,R_,a,b){if(R_.allowCoda.includes(a+' '+b))return true;if(l.codaCl=='any')return true;if(l.codaCl=='none')return false;
- if(SON.includes(a)&&!SON.includes(b))return true;return l.codaCl=='sfall'&&['s','ʃ'].includes(a)&&STOPS.includes(b)}
+ if(R_.g.son.includes(a)&&!R_.g.son.includes(b))return true;return l.codaCl=='sfall'&&R_.g.sib.includes(a)&&R_.g.stops.includes(b)}
 /* does the cluster being built (the last consonants of this syllable, plus x) contain a listed sequence? */
-function hits(list,st,x,syl,r){const c=[x];for(let i=st.f.length-1;i>=0&&st.at[i].syl==syl&&st.at[i].r==r;i--)c.unshift(st.f[i]);
- return list.find(t=>t.length>1&&t.length<=c.length&&t.every((k,i)=>fits(k,c[c.length-t.length+i])))}
+function hits(list,st,x,syl,r,g){const c=[x];for(let i=st.f.length-1;i>=0&&st.at[i].syl==syl&&st.at[i].r==r;i--)c.unshift(st.f[i]);
+ return list.find(t=>t.length>1&&t.length<=c.length&&t.every((k,i)=>fits(k,c[c.length-t.length+i],g)))}
 /* st = {f:sounds so far, at:[{syl,r}]}; returns '' if x may come next, else the reason it may not */
 function why_not(l,R_,st,x,syl,r,last,opt){const f=st.f,n=f.length,prev=f[n-1],pa=st.at[n-1],v=isV(x);
  if(!l.snd[x])return x+' is not in the sound inventory';
  let where=!n||(r=='o'&&syl==0)?'s':last||(r=='c'&&syl==opt.n-1)?'e':'m';
  if(opt.kind=='suf'&&where=='s')where='m';if(opt.kind=='pre'&&where=='e')where='m';
  if((l.pos[x]?.[where]??1)<=0)return x+' may not appear '+{s:'at the start of a word',m:'in the middle of a word',e:'at the end of a word'}[where];
- if(r=='c'&&!v&&(l.coda=='nas'&&!NAS.includes(x)||l.coda=='son'&&!SON.includes(x)||l.coda=='list'&&!R_.codas.includes(x)))return x+' may not close a syllable';
+ if(r=='c'&&!v&&(l.coda=='nas'&&!R_.g.nas.includes(x)||l.coda=='son'&&!R_.g.son.includes(x)||l.coda=='list'&&!R_.codas.includes(x)))return x+' may not close a syllable';
+ if(!v&&r!='n'){let c=1;for(let i=n-1;i>=0&&!isV(f[i])&&st.at[i].syl==syl&&st.at[i].r==r;i--)c++;
+  if(c>+(r=='o'?l.maxo:l.maxc))return 'too many consonants '+(r=='o'?'before':'after')+' the vowel'}
  if(n){const pv=isV(prev),same=pa.syl==syl;
+  if(v&&pv){let c=2;for(let i=n-2;i>=0&&isV(f[i]);i--)c++;if(c>+l.vrun)return 'too many vowels in a row';
+   if(l.hiatus=='list'&&!R_.vp.includes(prev+' '+x))return prev+x+' is not an allowed vowel pair'}
+  if(!v&&!pv&&!same){
+   if(l.meet=='none')return prev+x+': consonants may not meet across syllables';
+   if(l.meet=='nostop'&&R_.g.stops.includes(prev)&&R_.g.stops.includes(x))return prev+x+': two stops meet';
+   if(l.meet=='falling'&&!R_.g.son.includes(prev)&&!R_.g.sib.includes(prev))return prev+x+': the first of the two must flow'}
   if(x==prev&&!(same?false:!v&&l.double=='yes'))return 'repeated '+x;
   if(v&&pv&&!same&&l.hiatus=='no')return 'two vowels meet ('+prev+x+')';
   if(!v&&!pv){let run=1;for(let i=n-1;i>=0&&!isV(f[i]);i--)run++;if(run>+l.run)return 'too many consonants in a row';
-   if(l.voice=='agree'&&OBS.includes(x)&&OBS.includes(prev)&&VOICED.includes(x)!=VOICED.includes(prev))return prev+x+' mixes voiced and voiceless';
+   if(l.voice=='agree'&&OBS.includes(x)&&OBS.includes(prev)&&R_.g.voiced.includes(x)!=R_.g.voiced.includes(prev))return prev+x+' mixes voiced and voiceless';
    if(same&&r=='o'&&pa.r=='o'&&!onsetOK(l,R_,prev,x))return prev+x+' is not an allowed cluster';
    if(same&&r=='c'&&pa.r=='c'&&!codaClusterOK(l,R_,prev,x))return prev+x+' is not an allowed ending cluster';
-   if(same&&r==pa.r&&r!='n'){const h=hits(r=='o'?R_.banOnset:R_.banCoda,st,x,syl,r);if(h)return h.join('')+' is banned '+(r=='o'?'at the start':'at the end')+' of a syllable'}
-   if(!same&&l.assim=='yes'&&NAS.includes(prev)&&HOMORG[x]&&l.snd[HOMORG[x]]&&prev!=HOMORG[x])return prev+x+': the nasal should match the next sound'}}
+   if(same&&r==pa.r&&r!='n'){const h=hits(r=='o'?R_.banOnset:R_.banCoda,st,x,syl,r,R_.g);if(h)return h.join('')+' is banned '+(r=='o'?'at the start':'at the end')+' of a syllable'}
+   if(!same&&l.assim=='yes'&&R_.g.nas.includes(prev)&&R_.g.assim[x]&&l.snd[R_.g.assim[x]]&&prev!=R_.g.assim[x])return prev+x+': the nasal should match the next sound'}}
  if(v&&l.harmony!='none'&&opt.harmony!==false){const[F_,B_]=sides(l),bad=F_.includes(x)?B_:B_.includes(x)?F_:[];if(f.some(y=>bad.includes(y)))return 'front and back vowels mixed'}
- for(const b of R_.ban){if(b.end&&!last)continue;const t=b.t,off=n+1-t.length;if(off<0||(b.start&&off))continue;if(t.every((k,i)=>fits(k,i+off==n?x:f[i+off])))return 'forbidden sequence '+b.raw}
+ for(const b of R_.ban){if(b.end&&!last)continue;const t=b.t,off=n+1-t.length;if(off<0||(b.start&&off))continue;if(t.every((k,i)=>fits(k,i+off==n?x:f[i+off],R_.g)))return 'forbidden sequence '+b.raw}
  return ''}
 function check(l,p,opt={}){const R_=rules(l),st={f:[],at:[]},bad=[],total=p.flat().length;
  p.forEach((sy,i)=>{let seen=false;sy.forEach(t=>{const x=bare(t),r=isV(x)?'n':seen?'c':'o';if(isV(x))seen=true;
    const why=why_not(l,R_,st,x,i,r,st.f.length==total-1,{...opt,n:p.length});if(why)bad.push(why);st.f.push(x);st.at.push({syl:i,r})});
   if(!seen)bad.push('a syllable has no vowel');
-  else if(opt.patterns&&!R_.pats.some(q=>q.slots.length==sy.length&&q.slots.every((s,j)=>fits(s.k,bare(sy[j])))))bad.push('“'+sy.join('')+'” matches none of the syllable patterns')});
+  else if(opt.patterns&&!R_.pats.some(q=>q.slots.length==sy.length&&q.slots.every((s,j)=>fits(s.k,bare(sy[j]),R_.g))))bad.push('“'+sy.join('')+'” matches none of the syllable patterns')});
  return[...new Set(bad)]}
 
 /* ───────── building one word ───────── */
@@ -313,7 +325,7 @@ function build(l,key,{lengths,kind,pats,taken}={}){const R_=rules(l);if(pats)R_.
    const slot=(i,slots,j)=>{if(j==slots.length)return syl(i+1);const{k,r,i:ri}=slots[j],last=i==n-1&&j==slots.length-1;
     const where=!st.f.length||(r=='o'&&i==0)?'s':last||(r=='c'&&i==n-1)?'e':'m';
     const eff=kind=='suf'&&where=='s'?'m':kind=='pre'&&where=='e'?'m':where;
-    for(const x of race(inv.filter(x=>fits(k,x)),x=>l.snd[x]*(l.pos[x]?.[eff]??1),salt+'|'+i+r+ri)){
+    for(const x of race(inv.filter(x=>fits(k,x,R_.g)),x=>l.snd[x]*(l.pos[x]?.[eff]??1),salt+'|'+i+r+ri)){
      if(--budget<=0)return false;
      if(why_not(l,R_,st,x,i,r,last,{n,kind}))continue;
      st.f.push(x);st.at.push({syl:i,r});syls[i][j]=x;
@@ -324,6 +336,7 @@ function build(l,key,{lengths,kind,pats,taken}={}){const R_=rules(l);if(pats)R_.
    const p=syls.slice(0,n).map(s=>s.slice());
    if(taken&&taken.has(p.flat().join(' '))&&attempt<15)break;
    if(l.tone!='no')p.forEach((s,i)=>{const marks=l.tone=='four'?['̄','́','̌','̀']:l.tone=='three'?['́','̄','̀']:['́','̀'];const k=s.findIndex(x=>isV(x));s[k]+=marks[hash(salt+'|tone'+i)*marks.length|0]});
+   if(check(l,p,{kind,patterns:!pats}).length||surfaceErrors(l,{p},{kind}).length)continue;
    return p}}
  return null}
 
@@ -331,9 +344,9 @@ function build(l,key,{lengths,kind,pats,taken}={}){const R_=rules(l);if(pats)R_.
 const flatB=p=>p.flat().map(bare);
 const commonest=(l,vowel)=>Object.keys(l.snd).filter(x=>isV(x)==vowel).sort((a,b)=>l.snd[b]-l.snd[a]);
 const TH={a:'e',e:'a',i:'ɯ','ɯ':'i',u:'y',y:'u',o:'ø','ø':'o'};
-const sides=l=>l.harmony=='turkish'?[['i','e','y','ø'],['a','ɯ','o','u']]:l.harmony=='finnish'?[['y','ø','æ'],['a','o','u']]:[FRONT,BACK];
+const sides=l=>l.groups?.front||l.groups?.back?[groups(l).front||FRONT,groups(l).back||BACK]:l.harmony=='turkish'?[['i','e','y','ø'],['a','ɯ','o','u']]:l.harmony=='finnish'?[['y','ø','æ'],['a','o','u']]:[FRONT,BACK];
 function harmonise(l,root,affix){if(l.harmony=='none')return affix;const[F_,B_]=sides(l),f=flatB(root),side=f.some(x=>F_.includes(x))?F_:f.some(x=>B_.includes(x))?B_:null;if(!side)return affix;const other=side==F_?B_:F_;
- return affix.map(s=>s.map(t=>{const x=bare(t);if(!other.includes(x))return t;const y=(l.harmony=='turkish'?[TH[x]]:HARM[x]||[]).find(z=>l.snd[z])||(l.snd.a?'a':x);return y+t.slice(x.length)}))}
+ return affix.map(s=>s.map(t=>{const x=bare(t);if(!other.includes(x))return t;const y=(l.groups?.hmap?listed(l.groups.hmap).map(p=>p.split('>')).filter(p=>p[0]==x).map(p=>p[1]):l.harmony=='turkish'?[TH[x]]:HARM[x]||[]).find(z=>l.snd[z])||(l.snd.a?'a':x);return y+t.slice(x.length)}))}
 /* a then b; kind: 'compound', 'suf' (b is the ending) or 'pre' (a is the beginning) */
 function join(l,a,b,kind='compound',inner){if(!a.length||!b.length)return[...a,...b];
  a=structuredClone(a);b=structuredClone(b);if(kind=='suf')b=harmonise(l,a,b);if(kind=='pre')a=harmonise(l,b,a);
@@ -341,30 +354,30 @@ function join(l,a,b,kind='compound',inner){if(!a.length||!b.length)return[...a,.
  const edit=fn=>{const A=structuredClone(a),B=structuredClone(b);return fn(A,B,bare(A.at(-1).at(-1)),bare(B[0][0]))===false?null:resyl(A,B)};
  const link=l.snd[l.link]?l.link:commonest(l,false)[0],tries=[
   ()=>edit(()=>{}),
-  ()=>edit((A,B,x,y)=>{if(!(NAS.includes(x)&&l.snd[HOMORG[y]]))return false;A.at(-1)[A.at(-1).length-1]=HOMORG[y]}),
+  ()=>edit((A,B,x,y)=>{const G_=groups(l),h=G_.assim[y];if(!(G_.nas.includes(x)&&l.snd[h]))return false;A.at(-1)[A.at(-1).length-1]=h}),
   ...[link,...commonest(l,false)].map(c=>()=>edit((A,B,x,y)=>{if(!(isV(x)&&isV(y)))return false;B[0].unshift(c)})),
   ...commonest(l,true).map(v=>()=>edit((A,B,x,y)=>{if(isV(x)||isV(y))return false;const c=A.at(-1).pop();A.push([c,v+(l.tone!='no'?'̀':'')])})),
   ()=>edit((A,B,x)=>{if(isV(x)||A.at(-1).length<2)return false;A.at(-1).pop()}),
   ()=>edit((A,B,x,y)=>{if(isV(y)||B[0].length<2)return false;B[0].shift()})];
- const good=p=>!check(l,p,{harmony:kind!='compound'}).length;
- let plain;for(const t of tries){const p=t();if(!p)continue;plain||=p;if(good(p))return p}
+ const good=p=>!check(l,p,{harmony:kind!='compound'}).length&&!surfaceErrors(l,{p},{harmony:kind!='compound'}).length;
+ for(const t of tries){const p=t();if(p&&good(p))return p}
  /* one repair was not enough: trim the meeting sounds, then try the repairs again */
  if(!inner)for(const side of[0,1]){const A=structuredClone(a),B=structuredClone(b);if(side?B[0].length<2:A.at(-1).length<2)continue;if(side)B[0].shift();else A.at(-1).pop();
   if(A.every(s=>s.some(t=>isV(bare(t))))&&B.every(s=>s.some(t=>isV(bare(t))))){const p=join(l,A,B,kind,true);if(p&&good(p))return p}}
- return plain}
+ return null}
 
 /* ───────── dictionary ───────── */
 const soundKey=p=>flatB(p).join(' ');
 const wform=(l,w,m)=>spell(l,w,m).toLowerCase(),SPELLED=new WeakMap;
 function spelled(l,m){const n=Object.keys(l.words).length,sig=JSON.stringify(m)+JSON.stringify(l.changes)+l.orth+(l.hardc?'c':'')+(l.hiat?'h':'');let c=SPELLED.get(l.words);if(!c||c.n!=n||c.sig!=sig){c=new Set(Object.values(l.words).filter(w=>w.p.length||w.o).map(w=>wform(l,w,m)));c.n=n;c.sig=sig;SPELLED.set(l.words,c)}return c}
 /* replaces repeats that are already saved; words you locked or typed yourself stay */
-function dedupe(l){const m=spellMap(l),seen=new Set,again=[],own=([k,w])=>w.lock||w.o||l.recipes?.[k];
- for(const[k,w]of Object.entries(l.words).sort((a,b)=>!!own(b)-!!own(a))){if(!w.p.length&&!w.o)continue;const f=wform(l,w,m);if(seen.has(f)&&!own([k,w]))again.push(k);else seen.add(f)}
+function dedupe(l){const seen=new Set,again=[],own=([k,w])=>w.lock||w.o||l.recipes?.[k];
+ for(const[k,w]of Object.entries(l.words).sort((a,b)=>!!own(b)-!!own(a))){if(!w.p.length)continue;const f=soundKey(w.p);if(seen.has(f)&&!own([k,w]))again.push(k);else seen.add(f)}
  if(!again.length)return;again.forEach(k=>{delete l.words[k]});SPELLED.delete(l.words);TAKEN.delete(l.words);again.forEach(k=>{l.rolls[k]=(l.rolls[k]||0)+1;word(l,k)})}
 const MARKERS=['past','future','plural','object','doer'],BUILDING=new Set;
 /* turns “cook + DOER” into pieces; capitals (or the names above) are grammar pieces */
 function pieces(l,expr){const out=[],extra=[];for(const raw of expr.split('+').map(x=>x.trim()).filter(Boolean)){
-  if(/^\/.*\/$/.test(raw)){const r=readSounds(raw);if(!r.f||!r.f.length)return{err:'I can’t read the sounds in '+raw}; out.push({p:syll(r.f)});continue}
+  if(/^\/.*\/$/.test(raw)){const r=readSounds(raw);if(!r.f||!r.f.length)return{err:'I can’t read the sounds in '+raw}; out.push({p:syll(l,r.f)});continue}
   const low=raw.toLowerCase();
   if(MARKERS.includes(low)||raw.length>1&&raw==raw.toUpperCase()&&raw!=low){out.push({mark:raw.toUpperCase()});continue}
   if(l.words[low]||l.recipes?.[low]||BASE.includes(low)||COMP[low]){out.push({en:low});continue}
@@ -376,25 +389,26 @@ function buildRecipe(l,en,rc){const r=pieces(l,rc.expr);if(r.err)return{err:r.er
   for(const x of r.out){if(x.p)items.push({p:x.p});else if(x.mark)items.push({p:part(l,x.mark,l.plural=='pre'?'pre':'suf').p,mark:1});else{if(BUILDING.has(x.en))return{err:'“'+x.en+'” would be built from itself.'};const w=word(l,x.en);if(!w.p.length)return{err:'“'+x.en+'” has no sounds yet.'};items.push({p:w.p})}}
   let p=structuredClone(items[0].p),first=items[0].mark;const br=[],apart=rc.how=='space'||rc.how=='hyphen';
   items.slice(1).forEach((it,i)=>{const b=structuredClone(it.p);
-   if(apart){br.push(p.length);p=[...p,...b]}
+   if(!p)return;if(apart){br.push(p.length);p=[...p,...b]}
    else if(rc.how=='blend'){p=join(l,p.slice(0,Math.ceil(p.length/2)),b.slice(Math.floor(b.length/2)))}
-   else p=join(l,p,b,it.mark?'suf':first&&!i?'pre':'compound')});
-  if(rc.rep=='whole'){const c=structuredClone(p);if(apart){const n=p.length;br.push(n,...br.map(i=>i+n));p=[...p,...c]}else p=join(l,p,c)}
-  if(rc.rep=='first'){const head=[structuredClone(p[0])];if(apart){br.forEach((n,i)=>br[i]=n+1);br.unshift(1);p=[...head,...p]}else p=join(l,head,p)}
+   else p=p&&join(l,p,b,it.mark?'suf':first&&!i?'pre':'compound')});
+  if(!p)return{err:'Those parts can’t be joined under your rules. Try hyphenated or two words.'};
+  if(rc.rep=='whole'){const c=structuredClone(p);if(apart){const n=p.length;br.push(n,...br.map(i=>i+n));p=[...p,...c]}else p=join(l,p,c)||[...p,...c]}
+  if(rc.rep=='first'){const head=[structuredClone(p[0])];if(apart){br.forEach((n,i)=>br[i]=n+1);br.unshift(1);p=[...head,...p]}else p=join(l,head,p)||p}
   const w={p,from:rc.expr};if(br.length){w.br=br;w.brc=rc.how=='space'?' ':'-'}return{w}}finally{BUILDING.delete(en)}}
 function word(l,en){if(l.words[en])return l.words[en];
  if(l.recipes?.[en]){const r=buildRecipe(l,en,l.recipes[en]);if(r.w)return l.words[en]=r.w}
- const m=spellMap(l),used=spelled(l,m),clash=p=>used.has(wform(l,{p},m));
+ const clash=p=>takenSet(l).s.has(soundKey(p));
  const roll=l.rolls[en]||0;
  if(l.comp=='yes'&&COMP[en]&&!roll){const[a,b]=COMP[en].split(' '),A=word(l,a).p;
   const marker=b==b.toUpperCase(),pre=l.plural=='pre';let p;
   if(marker){const x=part(l,b,pre?'pre':'suf').p;p=pre?join(l,x,A,'pre'):join(l,A,x,'suf')}else{const B=word(l,b).p;p=l.adj=='a'?join(l,B,A):join(l,A,B)}
-  if(!check(l,p,{harmony:marker}).length&&!clash(p))return l.words[en]={p,from:a+' + '+(marker?b.toLowerCase()+' marker':b)}}
- const tk=takenSet(l),taken=tk.s,lengths=SMALL.includes(en)?[1,2]:null;let p;
+  if(p&&!check(l,p,{harmony:marker}).length&&!surfaceErrors(l,{p},{harmony:marker}).length&&!clash(p))return l.words[en]={p,from:a+' + '+(marker?b.toLowerCase()+' marker':b)}}
+ const tk=takenSet(l),taken=tk.s,lengths=(l.groups?.short?listed(l.groups.short):SMALL).includes(en)?[1,2]:null;let p;
  for(let t=0;t<30;t++){const q=build(l,en+'#'+roll+(t?'~'+t:''),{taken,lengths:t<8?lengths:null});if(q&&!clash(q)){p=q;break}}
  /* small sound sets can run out of short words, so make a longer one */
  for(let t=0;!p&&t<400;t++){let q=null;for(let i=0;i<2+Math.floor(t/50);i++){const x=build(l,en+'#long'+t+'.'+i);if(x)q=q?join(l,q,x):x}if(q&&!clash(q))p=q}
- if(p){taken.add(soundKey(p));used.add(wform(l,{p},m))}tk.n++;used.n++;return l.words[en]={p:p||[]}}
+ if(p){taken.add(soundKey(p))}tk.n++;return l.words[en]={p:p||[]}}
 function part(l,k,kind='part'){return l.affix[k+kind]||={p:build(l,'affix:'+k,{lengths:[1,2],kind})||[]}}
 const allKeys=l=>[...new Set([...BASE,...Object.keys(COMP),...Object.keys(l.words),...Object.keys(l.recipes||{})])].filter(k=>!l.removed?.includes(k));
 const unremove=k=>{const l=L();k=(k||'').trim().toLowerCase();if(l.removed)l.removed=l.removed.filter(x=>x!=k)};
@@ -426,13 +440,14 @@ function ortho(o,g,b,f,i){const nx=f[i+1]?.[0],pv=f[i-1]?.[0],fr=nx=='i'||nx=='e
  if(o=='sw'&&b=='ŋ'&&nx=='g')return'n';
  return g}
 function stressAt(l,p){const n=p.length;if(l.stress=='es'){const e=bare(p[n-1].at(-1));return !isV(e)&&e!='n'&&e!='s'?n-1:Math.max(0,n-2)}if(l.stress=='heavy')return!isV(bare(p[n-1].at(-1)))?n-1:Math.max(0,n-2);const s=+l.stress;return Math.min(n-1,Math.max(0,s<0?n+s:s))}
-function ipa(l,w){w=evolve(l,w);const n=w.p.length;if(!n)return'';const i=stressAt(l,w.p);return w.p.map((s,j)=>(w.br?.includes(j)?' ':'')+(n>1&&j==i?'ˈ':j&&!w.br?.includes(j)?'.':'')+s.map(tie).join('')).join('')}
+function ipa(l,w,plain){w=evolve(l,w);if(!w.p.length)return'';const i=stressAt(l,w.p);if(!plain)w=applyRules(l,w,l.allo,true);const n=w.p.length;return w.p.map((s,j)=>(w.br?.includes(j)?' ':'')+(n>1&&j==i?'ˈ':j&&!w.br?.includes(j)?'.':'')+s.map(tie).join('')).join('')}
 
 /* ───────── problems the rules can cause ───────── */
 function health(l){const out=[];
  for(const[s,w]of l.patterns){if(!w)continue;const slots=parsePattern(s,l);if(!slots)out.push(`Pattern “${s}” can’t be read. Use C, V, N, L, G, F, P or sounds, with the vowels together.`);
   else if(![0,1,2].some(i=>build(l,'health'+i,{lengths:[1],pats:[{s,w:1,slots}]})))out.push(`Pattern “${s}” can’t make a one-syllable word under the current sound, position and combination rules.`)}
  if(![0,1,2].some(i=>build(l,'probe'+i)))out.push('No word can be built at all. Loosen a rule, or add sounds or syllable patterns.');
+ if(l.hiatus=='list'&&!rules(l).vp.length)out.push('Vowel pairs are set to “only the pairs I list”, but no pairs are listed, so vowels never meet.');
  if(l.coda=='list'&&!entries(l.codaList,l).length)out.push('Syllable endings are set to “only the ones I list”, but the list is empty.');
  for(const x of[l.allow,l.allowCoda,l.banOnset,l.banCoda].join(' ').split(/[\s,]+/).filter(Boolean)){const t=tokens(x,l);if(t&&t.length<2)out.push(`“${x}” in a cluster list needs at least two consonants.`)}
  for(const x of[l.ban,l.allow,l.allowCoda,l.banOnset,l.banCoda,l.codaList].join(' ').split(/[\s,]+/).filter(Boolean))if(!tokens(x.replace(/#/g,''),l))out.push(`“${x}” has a symbol Kronglang doesn’t know.`);
@@ -509,7 +524,7 @@ const PRE={
  about:['Anything, including inventories that lack whole families of sounds.','Unusual shapes such as vowel-first or “mba”.','Random stress, tone and vowel harmony. Each result names its experiment.']}};
 
 const shuffle=a=>[...a].sort(()=>Math.random()-.5),take=(s,n)=>shuffle(s.split(' ')).slice(0,n),chance=p=>Math.random()<p,between=(a,b)=>a+(Math.random()*(b-a+1)|0);
-const NEW_DEFAULTS=()=>({sp:{},pos:{},words:{},affix:{},rolls:{},notes:'',ban:'',allow:'',allowCoda:'',banOnset:'',banCoda:'',codaList:'',onset:'flow',codaCl:'falling',coda:'any',double:'no',voice:'any',assim:'yes',hiatus:'allow',endS:'.',endQ:'?',endX:'!',partS:'no',partQ:'yes',partX:'no',run:'3',harmony:'none',tone:'no',stress:'-2',sty:'pairs',comp:'yes',twist:'',art:'none',neg:'before',pron:'split',changes:[],phrases:{}});
+const NEW_DEFAULTS=()=>({sp:{},pos:{},words:{},affix:{},rolls:{},notes:'',ban:'',allow:'',allowCoda:'',banOnset:'',banCoda:'',codaList:'',vpairs:'',maxo:'4',maxc:'4',vrun:'4',meet:'any',onset:'flow',codaCl:'falling',coda:'any',double:'no',voice:'any',assim:'yes',hiatus:'allow',endS:'.',endQ:'?',endX:'!',partS:'no',partQ:'yes',partX:'no',run:'3',harmony:'none',tone:'no',stress:'-2',sty:'pairs',comp:'yes',twist:'',art:'none',neg:'before',pron:'split',changes:[],allo:[],phrases:{},groups:{}});
 const zipf=(l,list,top,fall)=>list.forEach((x,i)=>l.snd[x]=+(top/Math.pow(i+1,fall)).toFixed(2));
 const newBase=feel=>({...NEW_DEFAULTS(),feel,seed:Math.random().toString(36).slice(2,10),snd:{},sty:R(['pairs','marks']),same:Object.fromEntries(shuffle(SAME).slice(0,between(2,3)))});
 /* shared finishing: word-building habits, then drop any shape the rules cannot actually produce */
@@ -645,7 +660,7 @@ function traits(l){const ws=Array.from({length:80},(_,i)=>build(l,'why|'+i)).fil
  return out}
 function lookCard(){const l=L(),r=translate(SENT[0])[0];
  const main=(a,b)=>esc(look=='ipa'?'/'+b+'/':a),sub=(a,b)=>look=='both'?`<span class="ipa">/${esc(b)}/</span>`:'';
- return`<section class="specimen" id="current"><small>Your language</small><h1>${esc(l.name)}</h1>
+ return`<section class="specimen" id="current"><small>Your language</small><h1>${esc(l.name)}</h1><p><button class="link" data-tab="ex">Rename or add notes</button></p>
 <p class="line">${main(line(r),said(r))} ${hear(said(r),'sentence')}</p>${sub(line(r),said(r))}<p class="mut">${SENT[0]}</p>
 <div class="lexicon">${SETS[0].slice(0,5).map(k=>{const w=word(l,k);return`<div><span class="con">${main(sp(w),snd(w))}</span>${sub(sp(w),snd(w))}<div><small>${k}</small> ${hear(snd(w),k)}</div></div>`}).join('')}</div>
 <div class="row"><button class="main" data-tab="sounds">Customize this language</button><button id="new">Generate new language</button>${prev&&prevFor==l?'<button data-do="back">Previous one</button>':''}<div class="seg" style="margin-left:auto">${[['spell','Spelling'],['ipa','IPA'],['both','Both']].map(([v,t])=>`<button data-look="${v}" class="${look==v?'on':''}" aria-pressed="${look==v}">${t}</button>`).join('')}</div></div>
@@ -666,6 +681,8 @@ const setLevel=v=>{level=v;try{localStorage.setItem('kronglang-level',v)}catch(e
 const L=()=>langs[cur];
 const cap=s=>s.replace(/^./,c=>c.toUpperCase());
 const sp=w=>spell(L(),w),snd=w=>ipa(L(),w);
+/* the underlying sounds, shown next to the pronunciation when an allophone rule changes it */
+const under=w=>{const u=ipa(L(),w,1);return u==snd(w)?'':`<br><small class="ipa" title="Underlying sounds">from /${esc(u)}/</small>`};
 const hear=(text,label)=>`<button data-say="${esc(text)}" aria-label="Hear ${esc(label||text)}">▶</button>`;
 
 /* ───────── changing settings, and reporting what that did ───────── */
@@ -690,9 +707,9 @@ function read(t){t=OBJP[t]||t;if(IRR[t])return{w:IRR[t],past:t!='has'};if(PLUR[t
  for(const[re,adds,k]of[[/ies$/,['y'],'s'],[/es$/,['','e'],'s'],[/s$/,[''],'s'],[/ed$/,['','e'],'past'],[/ing$/,['','e'],'']])if(re.test(t))for(const a of adds){const b=t.replace(re,a);if(VERBS.includes(b))return{w:b,past:k=='past'};if(k=='s'&&(BASE.includes(b)||COMP[b]||L().words[b]))return{w:b,pl:1}}
  return{w:t}}
 const tok=(en,g)=>({w:L().words[en]||((BASE.includes(en)||COMP[en])&&!L().removed?.includes(en)?word(L(),en):null),g:g||en,en});
-function mark(t,key,how){const l=L();if(how=='none')return t;if(how=='red')return t.map((x,i)=>i||!x.w?x:{w:{p:join(l,x.w.p,x.w.p)},g:x.g+' ×2'});
+function mark(t,key,how){const l=L();if(how=='none')return t;if(how=='red')return t.flatMap((x,i)=>{if(i||!x.w)return[x];const p=join(l,x.w.p,x.w.p);return p?[{w:{p},g:x.g+' ×2'}]:[x,x]});
  if(how=='part')return[...t,{w:part(l,key),g:key}];
- const[f,...r]=t;if(!f.w)return t;const a=part(l,key,how).p;return[{w:{p:how=='pre'?join(l,a,f.w.p,'pre'):join(l,f.w.p,a,'suf')},g:how=='pre'?key+'-'+f.g:f.g+'-'+key},...r]}
+ const[f,...r]=t;if(!f.w)return t;const a=part(l,key,how).p;const p=how=='pre'?join(l,a,f.w.p,'pre'):join(l,f.w.p,a,'suf');if(!p){const m={w:{p:a},g:key};return how=='pre'?[m,f,...r]:[f,m,...r]}return[{w:{p},g:how=='pre'?key+'-'+f.g:f.g+'-'+key},...r]}
 const put=(pos,a,b)=>pos=='a'?[...b,...a]:[...a,...b];
 function phrase(list,isObj){const l=L(),i=list.findIndex(x=>['in','on','at','to','from','with','under','for'].includes(x.w));
  if(i>=0)return[...phrase(list.slice(0,i),isObj),...put(l.adp,[tok(list[i].w)],phrase(list.slice(i+1)))];
@@ -749,12 +766,12 @@ patterns:['Syllable structure (CV, CVC, CCVC): C consonant, V vowel','Which shap
 len:['Word length distribution (syllables per word)','How often root words have one beat, two beats, and so on. Joined words can be longer; little grammar words stay short.','“ta” or “takimo”'],stress:['Stress (initial, penultimate, final, weight-sensitive)','Which beat is said strongest.','BA-na-na or ba-NA-na'],tone:['Tone (register tones: high, mid, low)','Pitch can change a word’s meaning.','má and mà differ'],comp:['Derivation and compounding (affixes, compounds)','Longer words grow from short roots, using endings or by joining two words.','know + doer = teacher; eye + water = tears'],coda:['Coda restrictions','Which consonants may close a syllable. You can list your own.','Japanese mostly allows just “n”'],sty:['Orthography (romanisation): digraphs or diacritics','How sounds are written in the Latin alphabet. Changing it never changes how words sound.','sh or š'],
 inventory:['Phoneme inventory, IPA','Which sounds exist at all.','English has “th”; many languages don’t'],frequency:['Phoneme frequency','How often each sound turns up compared with the others.','“t” is common in English, “zh” is rare'],position:['Positional restrictions (word-initial, medial, final)','Whether a sound may, rarely or often appears at each place in a word.','English “ng” never starts a word'],
 onset:['Onset clusters (rising sonority)','Which consonants may sit together before the vowel.','“tra” flows toward the vowel; “rta” doesn’t'],allow:['Licensed onset clusters','Extra start clusters allowed even if the rule says no.','type “kn” to allow “kna”'],banOnset:['Onset constraints','Clusters never allowed before the vowel, even if the rule says yes.','“tl” bans “tla” but leaves “at-la” alone'],codaCl:['Coda clusters (falling sonority)','Which consonants may sit together after the vowel. Set separately from the start.','“art” flows away from the vowel; “atr” doesn’t'],allowCoda:['Licensed coda clusters','Extra ending clusters allowed even if the rule says no.','type “ks” to allow “aks”'],banCoda:['Coda constraints','Clusters never allowed after the vowel, even if the rule says yes.','“mp” bans “amp”'],combos:['Phonotactic constraints: banned sequences','Sounds that may never touch. Add # to mean the edge of a word.','#tl bans “tl” at the start; k# bans a final “k”'],
-double:['Gemination','Whether the same consonant may appear twice in a row across two syllables.','“at-ta”'],voice:['Voicing assimilation','Whether neighbouring stops and hissing sounds must both buzz, or both not.','“ab-da” is fine, “ab-ta” is not'],assim:['Nasal place assimilation','Whether m, n and ng shift to match the next sound.','“in-possible” → “impossible”'],hiatus:['Vowel hiatus','Whether two syllables may meet vowel to vowel.','“ka-o”'],run:['Maximum consonant cluster','The most consonants allowed in a row anywhere in a word.','“nstr” is four'],harmony:['Vowel harmony (front/back)','All vowels in a root come from the same family. Endings change to match; joined words keep their own.','Turkish and Finnish do this']};
+double:['Gemination','Whether the same consonant may appear twice in a row across two syllables.','“at-ta”'],voice:['Voicing assimilation','Whether neighbouring stops and hissing sounds must both buzz, or both not.','“ab-da” is fine, “ab-ta” is not'],assim:['Nasal place assimilation','Whether m, n and ng shift to match the next sound.','“in-possible” → “impossible”'],hiatus:['Vowel hiatus and permitted vowel sequences','Which vowels may sit side by side. Single diphthongs such as ɔɪ are sounds of their own, chosen on the Sounds page.','“ka-o”'],vrun:['Maximum vowel sequence','The most vowels allowed in a row.','“aoi” is three'],maxo:['Maximum onset length','How big a cluster may start a syllable.','“str” is three'],maxc:['Maximum coda length','How big a cluster may end a syllable.','“lps” is three'],meet:['Syllable contact','What may happen where one syllable ends and the next begins.','“an-ta” is smoother than “ak-ta”'],run:['Maximum consonant cluster','The most consonants allowed in a row anywhere in a word.','“nstr” is four'],harmony:['Vowel harmony (front/back)','All vowels in a root come from the same family. Endings change to match; joined words keep their own.','Turkish and Finnish do this']};
 const why=k=>`<p>${INFO[k][1]} <small>Example: ${INFO[k][2]}${level>=1?` · Technical name: <b>${INFO[k][0]}</b>`:''}</small></p>`;
 
 /* ───────── controls ───────── */
 const FORM={stress:['Stressed syllable',{first:'0',second:'1','second to last':'-2',last:'-1','closed last, else second to last':'heavy'}],tone:['Pitch changes meaning',{no:'no','high / low':'two','high / mid / low':'three'}],coda:['What can end a syllable',{'any consonant':'any','only flowing sounds (m n l r w y)':'son','only nose sounds (m n ng)':'nas','only the ones I list':'list'}],
- assim:['Nose sounds match their neighbour',{yes:'yes',no:'no'}],voice:['Buzzing and quiet consonants',{'may mix':'any','must match':'agree'}],double:['Doubled consonants',{no:'no',yes:'yes'}],hiatus:['Vowel next to vowel between syllables',{allowed:'allow',never:'no'}],run:['Most consonants in a row',{2:'2',3:'3',4:'4'}],harmony:['Vowels must agree within a word',{no:'none',yes:'front'}],
+ assim:['Nose sounds match their neighbour',{yes:'yes',no:'no'}],voice:['Buzzing and quiet consonants',{'may mix':'any','must match':'agree'}],double:['Doubled consonants',{no:'no',yes:'yes'}],hiatus:['Vowel next to vowel',{allowed:'allow','never between syllables':'no','only the pairs I list':'list'}],vrun:['Most vowels in a row',{1:'1',2:'2',3:'3',4:'4'}],maxo:['Most consonants before the vowel',{1:'1',2:'2',3:'3',4:'4'}],maxc:['Most consonants after the vowel',{1:'1',2:'2',3:'3',4:'4'}],meet:['Consonants meeting between syllables',{'any that pass the other rules':'any','not two stops (no k-t)':'nostop','first one must flow (n-t, s-k)':'falling',never:'none'}],run:['Most consonants in a row',{2:'2',3:'3',4:'4'}],harmony:['Vowels must agree within a word',{no:'none',yes:'front'}],
  comp:['Build new words from old ones',{yes:'yes',no:'no'}],sty:['Spelling style',{'letter pairs (sh, ch)':'pairs','accent marks (š, č)':'marks'}]};
 const CLUSTER={onset:['Start clusters',{'none, except those listed':'none','second sound must flow (tr, kl)':'flow','also s + consonant (st, str)':'sflow','any pair':'any'}],codaCl:['End clusters',{'none, except those listed':'none','first sound must flow (rt, nk)':'falling','also s + stop (st, sk)':'sfall','any pair':'any'}]};
 const SETTINGS={...SHAPE,...FORM,...CLUSTER},COSMETIC=['stress','sty'];
@@ -766,7 +783,7 @@ function idle(k){const l=L(),R_=rules(l),inv=Object.keys(l.snd),run=(p,r)=>p.slo
  const ends=inv.filter(x=>!isV(x)&&(l.coda=='nas'?NAS.includes(x):l.coda=='son'?SON.includes(x):l.coda=='list'?R_.codas.includes(x):true));
  if(k=='assim'&&!(coda&&ends.some(n=>NAS.includes(n)&&inv.some(x=>HOMORG[x]&&HOMORG[x]!=n&&l.snd[HOMORG[x]]))))return'it needs a nose sound that can end a syllable and a different one that fits the next consonant.';
  if(k=='voice'&&!((coda||onsetCl)&&inv.some(x=>OBS.includes(x)&&VOICED.includes(x))&&inv.some(x=>OBS.includes(x)&&!VOICED.includes(x))))return'it needs consonants that can meet, including both a buzzing one (b, d, z) and a quiet one (p, t, s).';
- if(k=='hiatus'&&!(any(p=>!run(p,'o'))&&any(p=>!run(p,'c'))))return'it needs one pattern ending in a vowel and one starting with a vowel.';
+ if(k=='hiatus'&&!any(p=>run(p,'n')>1)&&!(any(p=>!run(p,'o'))&&any(p=>!run(p,'c'))))return'it needs one pattern ending in a vowel and one starting with a vowel.';
  if(k=='run'&&most('o')+most('c')<=2)return'these patterns never put more than two consonants together.';
  if(k=='harmony'&&!(inv.some(x=>FRONT.includes(x))&&inv.some(x=>BACK.includes(x))))return'it needs both front vowels (i, e) and back vowels (u, o).';
  if(k=='stress'&&l.len.every((w,i)=>!i||!w))return'every root word has one syllable.';
@@ -776,6 +793,7 @@ const idleNote=k=>{const why=idle(k);return why?`<p><small>No effect right now: 
 const rule=(id,title,value,body,sample='')=>`<details class="rule" name="rules" data-g="rule:${id}"${openG.has('rule:'+id)?' open':''}><summary><b>${title}</b><span><span class="val">${value}</span>${sample?`<span class="con">${sample}</span>`:''}</span></summary><div class="rulebody">${body}</div></details>`;
 const chips=(k,[label,opts],extra='')=>rule(k,label,(Object.entries(opts).find(o=>o[1]==L()[k])||['Custom'])[0],`${why(k)}<div class="row choices">${Object.entries(opts).map(([n,v])=>`<button data-set="${k}" data-v="${v}" class="${L()[k]==v?'on':''}" aria-pressed="${L()[k]==v}">${n}${k=='order'?` <small>(${v})</small>`:''}</button>`).join('')}</div>${extra}${k in SHAPE?'':idleNote(k)}`,k in SHAPE?esc(line(translate(GDEMO[k])[0])):'');
 const field=(k,label,hint)=>`<div class="card"><b>${label}</b>${why(k=='ban'?'combos':k)}<input id="${k}" class="wide" value="${esc(L()[k])}" placeholder="${hint}" aria-label="${label}">${k=='ban'?'':idleNote(k)}</div>`;
+const vpExtra=()=>L().hiatus=='list'?`<input id="vpairs" class="wide" value="${esc(L().vpairs)}" placeholder="e.g. ai au oi" aria-label="Vowel pairs that are allowed">`:'';
 const codaExtra=()=>L().coda=='list'?`<input id="codaList" class="wide" value="${esc(L().codaList)}" placeholder="e.g. n m k" aria-label="Consonants that may end a syllable">`:'';
 const head=(h,p)=>`<h1>${h}</h1><p class="lede">${p}</p>`;
 const warnings=()=>{const h=health(L());return h.length?`<div class="card warn"><b>These rules clash</b>${h.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''};
@@ -790,18 +808,42 @@ const TYPE={};TYPES.forEach(([g,,x])=>x.split(' ').forEach(k=>TYPE[k]=g));
 const FREQ=[['rare',.3],['normal',1],['common',3],['very common',8]],POS=[['never',0],['rarely',.25],['normal',1],['often',4]];
 const optsFor=(list,v)=>list.map(([t,x])=>`<option value="${x}"${+v==x?' selected':''}>${t}</option>`).join('')+(list.some(a=>a[1]==+v)?'':`<option value="${v}" selected>custom (${v})</option>`);
 const mine=()=>TYPES.flatMap(t=>t[2].split(' ')).filter(x=>L().snd[x]);
+let fqQ='';
+const fqShow=x=>{const q=fqQ.trim().toLowerCase();return!q||x.startsWith(q)||matches(q).includes(x)};
+document.addEventListener('input',e=>{if(e.target.id!='fqq')return;fqQ=e.target.value;let any=false;
+ document.querySelectorAll('.fqg').forEach(g=>{let n=0;g.querySelectorAll('[data-fq]').forEach(r=>{const on=fqShow(r.dataset.fq);r.style.display=on?'':'none';n+=on});g.style.display=n?'':'none';any||=n>0});$('fqnone').style.display=any?'none':''});
 function freqCard(){const l=L(),xs=mine();if(level<1||!xs.length)return'';
- const rows=xs.map(x=>`<div class="row"><button data-say="${x}" aria-label="Hear ${x}">▶</button><b class="sym">${tie(x)}</b><select data-f="${x}" aria-label="How common is ${x}">${optsFor(FREQ,l.snd[x])}</select>${level>=2?`<details data-g="pos:${x}"${openG.has('pos:'+x)?' open':''}><summary>Where in a word</summary><div class="row">${[['s','Start'],['m','Middle'],['e','End']].map(([k,t])=>`<label>${t} <select data-pos="${k}" data-of="${x}">${optsFor(POS,l.pos[x]?.[k]??1)}</select></label>`).join('')}</div></details>`:''}</div>`).join('');
- return`<h3>How common each sound is</h3>${why('frequency')}${level>=2?why('position'):''}<div><label>Set all to <select id="freqall"><option value="">choose…</option>${FREQ.map(([t,x])=>`<option value="${x}">${t}</option>`).join('')}</select></label>${rows}</div>`}
+ const row=x=>`<div class="row"><button data-say="${x}" aria-label="Hear ${x}">▶</button><b class="sym">${tie(x)}</b><select data-f="${x}" aria-label="How common is ${x}">${optsFor(FREQ,l.snd[x])}</select>${level>=2?`<details data-g="pos:${x}"${openG.has('pos:'+x)?' open':''}><summary>Where in a word</summary><div class="row">${[['s','Start'],['m','Middle'],['e','End']].map(([k,t])=>`<label>${t} <select data-pos="${k}" data-of="${x}">${optsFor(POS,l.pos[x]?.[k]??1)}</select></label>`).join('')}</div></details>`:''}</div>`;
+ const rows=TYPES.map(([n,info,list])=>{const g=list.split(' ').filter(x=>xs.includes(x));return g.length?`<div class="group fqg"${g.some(fqShow)?'':' style="display:none"'}><div><h3>${n}</h3><small>${info}</small></div><div>${g.map(x=>`<div data-fq="${x}"${fqShow(x)?'':' style="display:none"'}>${row(x)}</div>`).join('')}</div></div>`:''}).join('');
+ return`<h3>How common each sound is</h3>${why('frequency')}${level>=2?why('position'):''}<div class="card"><label>Find a sound <input id="fqq" value="${esc(fqQ)}" placeholder="au, th, loch…" autocomplete="off"></label><p id="fqnone" role="status"${xs.some(fqShow)?' style="display:none"':''}>None of your sounds match.</p></div><div><label>Set all to <select id="freqall"><option value="">choose…</option>${FREQ.map(([t,x])=>`<option value="${x}">${t}</option>`).join('')}</select></label>${rows}</div>`}
 let edit=null,dictMsg='',findTxt='';
 /* reads pasted or typed IPA; slashes, stress marks, dots and tone marks are ignored */
 function readSounds(str){let t=str.normalize('NFD').replace(/[\u0300-\u0302\u0304\u030C]/g,'').normalize('NFC').replace(/[\/\[\]ˈˌ.·\s˥˦˧˨˩]/g,'');t=untie(t);const all=Object.keys(S).sort((a,b)=>b.length-a.length),f=[];while(t){const k=all.find(x=>t.startsWith(x));if(!k)return{bad:t[0]};f.push(k);t=t.slice(k.length)}return{f}}
-const preview=()=>{const p=syll(edit.f);return edit.f.length?`<b class="big">${esc(sp({p}))}</b> <span class="ipa">/${esc(snd({p}))}/</span> ${hear(snd({p}),'new sound')}`:'Tap or type sounds to build the word.'};
+const preview=()=>{const p=syll(L(),edit.f);return edit.f.length?`<b class="big">${esc(sp({p}))}</b> <span class="ipa">/${esc(snd({p}))}/</span> ${hear(snd({p}),'new sound')}`:'Tap or type sounds to build the word.'};
 const chipsFor=()=>edit.f.map((x,i)=>`<button data-cut="${i}" aria-label="Remove ${esc(tie(x))}">${esc(tie(x))} ✕</button>`).join('');
-function syll(f){const v=f.map((x,i)=>isV(bare(x))?i:-1).filter(i=>i>=0);if(!v.length)return[f];const cut=[0,...v.slice(1).map((n,j)=>n-v[j]>1?n-1:n),f.length];return cut.slice(1).map((e,i)=>f.slice(cut[i],e))}
+function syll(l,f){const v=f.map((x,i)=>isV(bare(x))?i:-1).filter(i=>i>=0);if(!v.length)return f.length?[f]:[];
+ const cuts=[0,...v.slice(1),f.length],make=()=>cuts.slice(1).map((e,i)=>f.slice(cuts[i],e)),score=()=>check(l,make(),{patterns:true,harmony:false}).length;
+ for(let j=1;j<v.length;j++){let best=v[j],low=Infinity;for(let c=v[j];c>v[j-1];c--){cuts[j]=c;const n=score()+(c==v[j]&&v[j]-v[j-1]>1?.5:0);if(n<low||n==low){low=n;best=c}}cuts[j]=best}
+ return make()}
+/* sounds that rules can produce count as part of the language when checking surface forms */
+const surface=l=>({...l,snd:{...Object.fromEntries((l.changes||[]).filter(r=>r[1]).map(r=>[r[1],1])),...l.snd}});
+const segments=w=>{const c=[0,...(w.br||[]),w.p.length];return c.slice(1).map((e,i)=>w.p.slice(c[i],e))};
+function surfaceErrors(l,w,opt={}){if(!l.changes?.length||!w.p.length)return[];const e=applyRules(l,w,l.changes,false,true);if(!e.p.length)return['sound changes delete the whole word'];
+ const sl=surface(l),R_=rules(sl),out=segments(e).flatMap(p=>check(sl,p,{...opt,patterns:false}));
+ /* a syllable is untouched only if it holds exactly the sounds of one original syllable, none of them altered */
+ const was=w.p.flat(),home=w.p.flatMap((y,j)=>y.map(()=>j));let n=0;
+ for(const sy of e.p){const ids=e.ids.slice(n,n+=sy.length),j=home[ids[0]];
+  const same=w.p[j]?.length==sy.length&&sy.every((t,i)=>home[ids[i]]==j&&t==was[ids[i]]);
+  if(!same&&sy.some(t=>isV(bare(t)))&&!R_.pats.some(q=>q.slots.length==sy.length&&q.slots.every((x,i)=>fits(x.k,bare(sy[i]),R_.g))))out.push('“'+sy.join('')+'” matches none of the syllable patterns')}
+ return[...new Set(out)].map(x=>'after sound changes: '+x)}
+/* a neighbourhood is a sequence: sounds, classes, "." (syllable edge) and "#" (word edge) */
+function envList(str,l){const out=[];for(const c of String(str||'').match(/[.#]|[^\s.#]+/g)||[]){if(c=='.'||c=='#'||S[c]||CLASSES[c]){out.push(c);continue}const t=tokens(c,l);if(!t)return null;out.push(...t)}return out}
+function envFits(env,line,i,dir,g){let j=i;for(const el of dir<0?[...env].reverse():env){j+=dir;
+  if(el=='#'){if(line[j]!='#')return false;continue}if(el=='.'){if(line[j]!='.')return false;continue}
+  if(line[j]=='.')j+=dir;const x=line[j];if(!x||x=='#'||!fits(el,bare(x),g))return false}return true}
 function editor(){const l=L(),xs=mine();return`<div class="card"><b>Sounds${edit.k?' of “'+esc(edit.k)+'”':''}</b><p id="edprev">${preview()}</p><div class="row"><input id="edsnd" value="${esc(edit.bad?edit.typed:edit.f.map(x=>tie(bare(x))).join(''))}" aria-label="Sounds, type or paste" autocomplete="off" spellcheck="false"><button data-do="sndcopy">Copy</button></div><div class="row" id="edchips">${chipsFor()}</div><p><small>Tap to add to the end:</small></p><div class="row">${xs.map(x=>`<button data-put="${x}" title="like ${esc(S[x].h)}">${tie(x)}</button>`).join('')}</div><div class="row"><button class="main" data-do="sndsave">Save sounds</button><button data-do="sndcancel">Cancel</button></div></div>`}
-function saveSounds(){const l=L(),m=spellMap(l);if(edit.bad){dictMsg='“'+edit.bad+'” isn’t a sound I know. Fix it, then save.';return}if(!edit.f.length){dictMsg='A word needs at least one sound.';return}const w={p:syll(edit.f),lock:true};
- if(edit.k){const twin=Object.keys(l.words).find(k=>k!=edit.k&&wform(l,l.words[k],m)==wform(l,w,m));if(twin){dictMsg='Not saved: “'+twin+'” already sounds or looks like that.';return}delete l.recipes?.[edit.k];l.words[edit.k]=w;recompound(l);dictMsg='Saved and locked “'+edit.k+'”.'}else{wm.opts[wm.pick]=w.p;wm.edit=spell(l,w,m)}edit=null}
+function saveSounds(){const l=L(),m=spellMap(l);if(edit.bad){dictMsg='“'+edit.bad+'” isn’t a sound I know. Fix it, then save.';return}if(!edit.f.length){dictMsg='A word needs at least one sound.';return}const w={p:syll(L(),edit.f),lock:true};
+ if(edit.k){const twin=Object.keys(l.words).find(k=>k!=edit.k&&wform(l,l.words[k],m)==wform(l,w,m));if(twin){dictMsg='Not saved: “'+twin+'” already sounds or looks like that.';return}delete l.recipes?.[edit.k];l.words[edit.k]=w;recompound(l);const bad=ruleBreaks(l,edit.k,w);dictMsg='Saved and locked “'+edit.k+'”.'+(bad.length?' It breaks a rule: '+bad.join('; ')+'.':'')}else{wm.opts[wm.pick]=w.p;wm.edit=spell(l,w,m)}edit=null}
 const PROFILES={balanced:['Balanced','Every sound equally often'],natural:['Naturalistic','Like most human languages'],simple:['Simple','Easy sounds come first'],vowel:['Vowel heavy','Also changes syllable patterns'],consonant:['Consonant heavy','Also changes syllable patterns'],
  nasal:['Humming','More m, n, ng'],flowing:['Flowing','More l, r, w, y and nose sounds'],crisp:['Crisp','More p, t, k, ch'],hissy:['Hissing','More s, sh, f, th'],deep:['Deep','More back-of-throat sounds']};
 const BOOST={nasal:x=>NAS.includes(x),flowing:x=>SON.includes(x),crisp:x=>STOPS.includes(x)||AFFR.includes(x),hissy:x=>FRIC.includes(x),deep:x=>'q χ ʁ ħ ʕ ʔ x ɣ h k g ŋ'.split(' ').includes(x)};
@@ -813,8 +855,10 @@ function setProfile(l,k){l.profile=k;if(k=='custom')return;
  for(const x of Object.keys(l.snd))l.snd[x]=BOOST[k]?(isV(x)?3:BOOST[k](x)?8:1):k=='natural'?('a i n t k m'.split(' ').includes(x)?8:'s u e o l r p j w'.split(' ').includes(x)?3:'b d g h f ʃ ŋ tʃ v z ɛ ɔ ə'.split(' ').includes(x)?1:.3):k=='simple'?('p t k m n s l a i u e o'.split(' ').includes(x)?3:.3):1}
 function profileRow(){const l=L(),c=l.profile||'custom',cons=Object.keys(l.snd).filter(x=>!isV(x));
  return presetBox(c=='custom'?'Right now: custom (your own mix).':'One click sets how common every sound is.',[['Frequency profile',Object.entries(PROFILES).map(([k,[n,d]])=>{const none=BOOST[k]&&!cons.some(BOOST[k]);return pbtn('freq',k,n,none?'You have none of these sounds':d,c==k,none)})]])}
+function groupsCard(){const l=L(),row=(k,label,def)=>`<label>${label}<input class="wide" data-group="${k}" value="${esc(l.groups?.[k]||'')}" placeholder="${esc(def)}"></label>`;
+ return`<p class="mut">Sounds in IPA, separated by spaces. Leave a box empty to use the default shown.</p><div class="card">${Object.entries(GROUP_DEF).map(([k,[n,d]])=>row(k,n,d()?.join(' ')||'set by the harmony choice')).join('')}${row('short','Meanings kept to 1–2 syllables',SMALL.join(' '))}</div>`}
+document.addEventListener('change',e=>{const k=e.target.dataset?.group;if(!k)return;change('sound groups',l=>{l.groups={...l.groups,[k]:e.target.value.trim()}},'all');show()});
 function freqPage(){let h=head('Frequency','Choose how often each of your sounds turns up.')+levelBar()+profileRow()+settingsHead('Fine-tune one sound or rule at a time.')+(level<1?`<p><button class="link" data-level="1">Show intermediate controls</button><br><small>Adds how common each single sound is.</small></p>`:freqCard()||'<p>Add some sounds on the Sounds page first.</p>');
- if(level>=2)h+=`<h3>Before the vowel (start of a syllable)</h3>${chips('onset',CLUSTER.onset)}${field('allow','Extra start clusters','e.g. kn ps')}${field('banOnset','Never at the start','e.g. tl dl')}<h3>After the vowel (end of a syllable)</h3>${chips('codaCl',CLUSTER.codaCl)}${field('allowCoda','Extra end clusters','e.g. ks')}${field('banCoda','Never at the end','e.g. mp')}<h3>Anywhere in a word</h3>${field('ban','Sounds that can’t touch','e.g. #tl nk k# VV')}`;
  return h}
 function spellPage(){const l=L(),sm=spellMap(l),xs=mine(),now=spNow(l),by={};
  for(const x of xs)(by[sm[x].toLowerCase()]||=[]).push(x);
@@ -832,7 +876,8 @@ function spellPage(){const l=L(),sm=spellMap(l),xs=mine(),now=spNow(l),by={};
  +settingsHead('Change the letters for single sounds. Leave a box empty to go back to the starting spelling.')+(level<1?`<p><button class="link" data-level="1">Show intermediate controls</button><br><small>Adds a spelling box for every sound.</small></p>`:(level<2?sharedNote+`<p><button class="link" data-level="2">Show advanced controls</button><br><small>Adds sharing, hard c and hyphen rules.</small></p>`:'')+(xs.length?groups.map(([n,g])=>`<h3>${n}</h3><div class="letters">${g.map(box).join('')}</div>`).join(''):'<p>Add some sounds on the Sounds page first.</p>'))}
 /* ───────── presets: one click fills in several settings ───────── */
 const pbtn=(group,id,name,desc,on,off)=>`<button data-preset="${group}:${id}" class="${on?'on':''}" aria-pressed="${!!on}"${off?' disabled':''}><b>${name}</b><small>${desc}</small></button>`;
-const presetBox=(hint,groups)=>`<section class="presetbox" aria-label="Presets"><h2>Presets</h2><p class="mut">${hint}</p>${groups.map(([t,items])=>`${t?`<h3>${t}</h3>`:'<div style="height:.7rem"></div>'}<div class="plist">${items.join('')}</div>`).join('')}</section>`;
+const section=(id,title,keys,body)=>`<details class="fold" data-g="${id}"${openG.has(id)||keys.some(k=>openG.has('rule:'+k))?' open':''}><summary><h3>${title}</h3></summary>${body}</details>`;
+const presetBox=(hint,groups)=>`<details class="presetbox" data-g="presets:${tab}"${openG.has('presets:'+tab)?' open':''}><summary><h2>Presets</h2></summary><p class="mut">${hint}</p>${groups.map(([t,items])=>`${t?`<h3>${t}</h3>`:'<div style="height:.7rem"></div>'}<div class="plist">${items.join('')}</div>`).join('')}</details>`;
 const settingsHead=hint=>`<h2 class="sethead">Settings</h2><p class="mut">${hint}</p>`;
 
 /* sounds: listed from most to least common */
@@ -947,15 +992,15 @@ back:['To English',()=>head('To English','Type words in your language. The Engli
 tr:['Translate',()=>head('Translate','Use short sentences: who, does what, to what. Words missing from your dictionary are marked so you can add them.')+`<div class="card"><b>Random sentence</b><p>Pick a length and get a new English sentence to translate.</p><div class="row lenrow">${[['short','Short','5–8 words'],['medium','Medium','10–20 words'],['long','Long','25 or more words']].map(([v,n,e])=>`<button data-slen="${v}" class="${slen==v?'on':''}" aria-pressed="${slen==v}"><b>${n}</b><br><small>${e}</small></button>`).join('')}</div><div class="row"><button class="main" data-do="gens">New ${slen} sentence</button></div></div><textarea id="src">${esc(src)}</textarea><div class="row"><small>End with:</small><button data-end=".">. statement</button><button data-end="?">? question</button><button data-end="!">! exclamation</button><button data-tab="gram">Change ending marks</button></div><div id="out" aria-live="polite"></div>`],
 ipa:['Pronunciation',()=>head('Pronunciation (IPA reader)','Paste IPA to hear it. Voices are synthetic and approximate; the default is eSpeak NG.')+`<textarea id="paste" placeholder="ˈta.ki mo">${esc(pasteTxt)}</textarea><div class="row"><button class="main" data-do="read">▶ Read aloud</button></div>`
  +presetBox('One click sets speed, pitch and style.',[['Voice style',VOICESETS.map(p=>pbtn('voice',p.id,p.name,p.desc,VCFG.speed==p.speed&&VCFG.pitch==p.pitch&&VCFG.variant==p.variant))]])+settingsHead('Adjust the voice by hand.')+voiceCard()],
-ex:['Export & save',()=>head('Export & save','Saving or exporting a language keeps it in your list. An unsaved language is replaced when you start a new one.')+`<div class="row">${L().saved?'':'<button class="main" data-do="savelang">Save language</button>'}<button data-do="one">Download this language</button><button data-do="all">Download all</button><button data-do="copy">Copy JSON</button></div>${savedList()}<h2>Plain text</h2><p>A readable list of your settings and words, or a short sample with the basics and 200 common words. The sample adds any missing words to your dictionary.</p><div class="row"><button data-do="gentext">Generate text</button><button data-do="gensample">Generate sample (200 words)</button>${txtOut?'<button data-do="copytext">Copy text</button><button data-do="savetext">Download .txt</button>':''}</div>${txtOut?`<textarea id="txtout" readonly rows="16" aria-label="Plain text export">${esc(txtOut)}</textarea>`:''}<h2>Import file</h2><p><small>JSON files are grouped into language, phonology, phonotactics, orthography, grammar, vocabulary, examples and generationSettings. Files from older versions still open, and are saved in the new layout next time you export.</small></p><input type="file" id="imp" accept=".json"><details data-g="manage"${openG.has('manage')?' open':''}><summary>Manage this language</summary><p><label>Name <input id="name" value="${esc(L().name)}"></label></p><label for="notes">World notes</label><textarea id="notes">${esc(L().notes)}</textarea><div class="row"><button data-do="del">Delete this language</button></div></details>`]};
-const PAGEOF=k=>k in SHAPE?'gram':['inventory','frequency','position','onset','allow','banOnset','codaCl','allowCoda','banCoda','combos'].includes(k)?(k=='inventory'?'sounds':'freq'):k=='sty'?'spell':k=='comp'?'words':'form';
+ex:['Export & save',()=>head('Export & save','Saving or exporting a language keeps it in your list. An unsaved language is replaced when you start a new one.')+`<section class="card" aria-label="Name and notes"><b>Name your language</b><p><label>Name <input class="wide" id="name" value="${esc(L().name)}"></label></p><label for="notes">World notes</label><textarea id="notes">${esc(L().notes)}</textarea></section><div class="row">${L().saved?'':'<button class="main" data-do="savelang">Save language</button>'}<button data-do="one">Download this language</button><button data-do="all">Download all</button><button data-do="copy">Copy JSON</button></div>${savedList()}<h2>Plain text</h2><p>A readable list of your settings and words, or a short sample with the basics and 200 common words. The sample adds any missing words to your dictionary.</p><div class="row"><button data-do="gentext">Generate text</button><button data-do="gensample">Generate sample (200 words)</button>${txtOut?'<button data-do="copytext">Copy text</button><button data-do="savetext">Download .txt</button>':''}</div>${txtOut?`<textarea id="txtout" readonly rows="16" aria-label="Plain text export">${esc(txtOut)}</textarea>`:''}<h2>Import file</h2><p><small>JSON files are grouped into language, phonology, phonotactics, orthography, grammar, vocabulary, examples and generationSettings. Files from older versions still open, and are saved in the new layout next time you export.</small></p><input type="file" id="imp" accept=".json"><h2>Delete</h2><p class="mut">Removes the language that is open now.</p><div class="row"><button data-do="del">Delete this language</button></div>`]};
+const PAGEOF=k=>k in SHAPE?'gram':['inventory','frequency','position'].includes(k)?(k=='inventory'?'sounds':'freq'):k=='sty'?'spell':k=='comp'?'words':'form';
 
 /* ───────── Beginner / Intermediate / Advanced: nothing is removed, advanced settings are only hidden ───────── */
 const LEVELS=[['Beginner','Simple choices with friendly defaults'],['Intermediate','More control over sounds, spelling and word building'],['Advanced','Every detailed rule, including clusters, bans and vowel harmony']];
 const levelBar=()=>`<div class="level"><small>Detail</small><div class="seg" role="group" aria-label="How much control">${LEVELS.map(([n,d],i)=>`<button data-level="${i}" title="${d}" class="${level==i?'on':''}" aria-pressed="${level==i}">${n}</button>`).join('')}</div></div>`;
 const moreNote=items=>{const h=items.filter(a=>a[0]>level).map(a=>a[1]);return h.length?`<p><button class="link" data-level="${level+1}">Show ${LEVELS[level+1][0].toLowerCase()} controls</button><br><small>Adds ${h.join('; ')}.</small></p>`:''};
 /* the level a setting needs, so a search result can open it */
-const NEED={frequency:1,patterns:1,len:1,coda:1,tone:1,position:2,onset:2,allow:2,banOnset:2,codaCl:2,allowCoda:2,banCoda:2,combos:2,double:2,voice:2,assim:2,hiatus:2,run:2,harmony:2};
+const NEED={frequency:1,patterns:1,len:1,coda:1,tone:1,position:2,onset:2,allow:2,banOnset:2,codaCl:2,allowCoda:2,banCoda:2,combos:2,double:2,voice:2,assim:2,hiatus:1,vrun:1,maxo:1,maxc:1,meet:1,run:2,harmony:2};
 
 /* ───────── guide and "what changed" banner ───────── */
 const WORK=['sounds','freq','spell','form','gram','dict','words'],TOOLS=['tr','back','ipa','ex'],STEPL=['Sounds','Frequency','Spelling','Word structure','Grammar','Vocabulary','Dictionary'];
@@ -990,8 +1035,8 @@ function soundsPage(){const l=L(),sm=spellMap(l);
  const n=Object.keys(l.snd),v=n.filter(isV).length;
  return head('Sounds','Pick the sounds your language uses.')+levelBar()+warnings()
  +presetBox('One click replaces your whole set of sounds.',[['Sound sets',SOUNDSETS.map(p=>pbtn('sounds',p.id,p.name,p.desc,soundsNow(l)==p.id))]])
- +settingsHead('Tap a sound to add or remove it. Recordings come from <a href="https://commons.wikimedia.org/wiki/Category:International_Phonetic_Alphabet" target="_blank" rel="noopener">Wikimedia Commons</a> and need internet. For sounds marked approximate, compare on <a href="https://jbdowse.com/ipa/" target="_blank" rel="noopener">Dowse’s IPA chart</a>. A dashed button with ≈ marks an approximate preview.')+`<p><small>${n.length-v} consonants and ${v} vowels chosen.</small></p>`+searchBox()+groups+moreNote([[2,'clusters and forbidden combinations, on the Frequency page']])}
-function wordsPage(){return wordsBase()+changeCard()}
+ +settingsHead('Tap a sound to add or remove it. Recordings come from <a href="https://commons.wikimedia.org/wiki/Category:International_Phonetic_Alphabet" target="_blank" rel="noopener">Wikimedia Commons</a> and need internet. For sounds marked approximate, compare on <a href="https://jbdowse.com/ipa/" target="_blank" rel="noopener">Dowse’s IPA chart</a>. A dashed button with ≈ marks an approximate preview.')+`<p><small>${n.length-v} consonants and ${v} vowels chosen.</small></p>`+searchBox()+groups+moreNote([[2,'clusters and forbidden combinations, on the Word shapes page']])}
+function wordsPage(){return wordsBase()+section('f:changes','Sound changes and allophones',[],changeCard())}
 function wordsBase(){const l=L(),sn=sylNow(l),ln=lenNow(l);
  let h=head('Word shapes','How sounds join into words. Changes rebuild every word you haven’t locked or retyped.')+levelBar()+warnings()+demo('len')
  +presetBox('Start with a whole shape, or change just syllables or length.',[
@@ -1000,8 +1045,10 @@ function wordsBase(){const l=L(),sn=sylNow(l),ln=lenNow(l);
   ['Word length'+(ln?'':' (now: custom)'),LENN.map(([v,t,e])=>`<button data-wlen="${v}" class="${ln==v?'on':''}" aria-pressed="${ln==v}"><b>${t}</b><small>${e}</small></button>`)]])
  +settingsHead('Change one thing at a time.')+chips('stress',FORM.stress,demo('stress',1));
  if(level>=1)h+=rule('pat','Syllable patterns',l.patterns.map(p=>p[0]).join(', '),patternsCard())+rule('lens','Exact word lengths','Sliders',lengthCard())+chips('coda',FORM.coda,codaExtra())+chips('tone',FORM.tone,demo('tone'));
- if(level>=2)h+='<h3>How syllables connect</h3>'+['assim','voice','double','hiatus','run','harmony'].map(k=>chips(k,FORM[k])).join('');
- return h+moreNote([[1,'custom syllable patterns, exact word lengths, syllable endings and tone'],[2,'rules for how syllables connect']])}
+ if(level>=1)h+='<h3>Limits on sound combinations</h3>'+chips('maxo',FORM.maxo)+chips('maxc',FORM.maxc)+chips('meet',FORM.meet)+chips('vrun',FORM.vrun)+chips('hiatus',FORM.hiatus,vpExtra());
+ if(level>=2)h+='<h3>How syllables connect</h3>'+['assim','voice','double','run','harmony'].map(k=>chips(k,FORM[k])).join('');
+ if(level>=2)h+=section('f:clusters','Clusters and forbidden combinations',['onset','allow','banOnset','codaCl','allowCoda','banCoda','ban','combos'],`<h4>Start of a syllable</h4>${chips('onset',CLUSTER.onset)}${field('allow','Extra start clusters','e.g. kn ps')}${field('banOnset','Never at the start','e.g. tl dl')}<h4>End of a syllable</h4>${chips('codaCl',CLUSTER.codaCl)}${field('allowCoda','Extra end clusters','e.g. ks')}${field('banCoda','Never at the end','e.g. mp')}<h4>Anywhere in a word</h4>${field('ban','Sounds that can’t touch','e.g. #tl nk k# VV')}`)+section('f:groups','Sound groups',[],groupsCard());
+ return h+moreNote([[1,'custom syllable patterns, exact word lengths, syllable endings, tone and limits on sound combinations'],[2,'rules for how syllables connect']])}
 function gramPage(){const x=translate('The old king sees my two dogs.')[0];
  return head('Grammar','How sentences are built. Open a rule to change it.')+`<div class="card"><p class="big">${esc(line(x))} ${hear(said(x),'sentence')}</p><p class="mut">The old king sees my two dogs.</p><small>${esc(x.t.map(x=>x.g).join(' · '))}</small></div>`
  +presetBox('One click sets several grammar rules together.',[
@@ -1014,7 +1061,7 @@ function endCard(){const l=L();return rule('end','How sentences end','Punctuatio
 const KINDS=[['thing','Word or idea',null,['river','sword','moon','friend','thunder']],['name','Character name',[2,3],['hero','villain','queen','healer']],['place','Place name',[2,3],['capital city','mountain','harbor town','forest']],['title','Title or role',[1,2],['king','high priest','captain','elder']],['creature','Creature name',[2,3],['dragon','forest spirit','sea beast','night bird']],['item','Item name',[2,3],['magic sword','old crown','healing herb','star map']]];
 const nice=p=>wm.kind=='thing'?sp({p}):cap(sp({p}));
 function makeOpt(en,b,i,taken){const l=L(),base=KINDS.find(k=>k[0]==wm.kind)[2],salt=en+'|wm|'+b+'|'+i,lengths=base?(hash(salt+'L')<.5?base:[...base].reverse()):null;
- for(let t=0;t<4;t++){const p=build(l,salt+'|'+t,{taken,lengths});if(p){const k=soundKey(p);const m=spellMap(l);if(!taken.has(k)&&!spelled(l,m).has(wform(l,{p},m))){taken.add(k);return p}}}return null}
+ for(let t=0;t<4;t++){const p=build(l,salt+'|'+t,{taken,lengths});if(p){const k=soundKey(p);if(!taken.has(k)){taken.add(k);return p}}}return null}
 function wordMaker(){if(wm.lang!=L().seed){wm.opts=[];wm.pick=-1;wm.msg=''}
  const p=wm.pick>=0?wm.opts[wm.pick]:null;
  return`<div class="card"><p>Random words in your language. Tap one you like to save it.</p>
@@ -1126,7 +1173,7 @@ const ALIAS={sty:'spelling letters alphabet writing romanisation',order:'word or
 const PLAIN={patterns:'Syllable patterns',len:'Word length',inventory:'Which sounds exist',frequency:'How common each sound is',position:'Where sounds may appear',allow:'Extra start clusters',banOnset:'Banned start clusters',allowCoda:'Extra end clusters',banCoda:'Banned end clusters',combos:'Banned sound combinations'};
 
 /* the same test the “breaks a rule” warning uses */
-const ruleBreaks=(l,k,w)=>l.recipes?.[k]?[]:check(l,w.p,{patterns:!w.from,harmony:!(w.from&&!w.from.includes('marker'))});
+const ruleBreaks=(l,k,w)=>{if(l.recipes?.[k])return[];const o={patterns:!w.from,harmony:!(w.from&&!w.from.includes('marker'))};return[...check(l,w.p,o),...surfaceErrors(l,w,{harmony:o.harmony})]};
 const brokenKeys=l=>Object.keys(l.words).filter(k=>ruleBreaks(l,k,l.words[k]).length);
 function fixBar(){const l=L(),all=brokenKeys(l),can=all.filter(k=>!l.words[k].lock&&!l.words[k].o).length,kept=all.length-can;
  return all.length?`<div class="card warn"><div class="row" style="margin:0">${can?`<button data-do="fixbroken">Remake ${can} broken word${can>1?'s':''}</button>`:''}<small>${can?'Only words that break a rule are replaced. You can undo it.':''}${kept?` ${kept} locked or self-spelled word${kept>1?'s also break':' also breaks'} a rule and will be kept.`:''}</small></div></div>`:''}
@@ -1140,7 +1187,7 @@ function fixBroken(){let done=0,left=0;change('broken words',l=>{
    if(ok)done++;else{left++;l.words[k]=old[k]}}},'');
  note='Remade '+done+' word'+(done==1?'':'s')+'.'+(left?' '+left+' couldn’t be made to fit, so they were left alone. Try loosening a rule.':'')}
 function list0(){const l=L(),f=$('find').value.toLowerCase();$('list').innerHTML=Object.entries(l.words).filter(dictMatch(l,f)).sort().slice(0,listAll?1e9:300).map(([k,w])=>{const bad=ruleBreaks(l,k,w),open=openRow==k;
- return`<tr><td>${esc(k)}${w.lock?' <small title="Locked">🔒</small>':''}</td><td><input data-w="${esc(k)}" value="${esc(sp(w))}" aria-label="${esc(k)}">${bad.length?`<small title="${esc(bad[0])}">⚠ breaks a rule</small>`:''}</td><td><span class="ipa">/${esc(snd(w))}/</span></td><td>${hear(snd(w),k)}<button class="quiet" data-row="${esc(k)}" aria-expanded="${open}" aria-label="Options for ${esc(k)}">⋯</button></td></tr>`
+ return`<tr><td>${esc(k)}${w.lock?' <small title="Locked">🔒</small>':''}</td><td><input data-w="${esc(k)}" value="${esc(sp(w))}" aria-label="${esc(k)}">${bad.length?`<small title="${esc(bad[0])}">⚠ breaks a rule</small>`:''}</td><td><span class="ipa">${l.allo?.length?'['+esc(snd(w))+']':'/'+esc(snd(w))+'/'}</span>${under(w)}</td><td>${hear(snd(w),k)}<button class="quiet" data-row="${esc(k)}" aria-expanded="${open}" aria-label="Options for ${esc(k)}">⋯</button></td></tr>`
  +(open?`<tr class="sub"><td colspan="4">${w.from?`<small>Made from ${esc(w.from)}</small>`:''}${w.o?' <small>Your spelling; sound unchanged.</small>':''}${bad.length?` <small>⚠ ${esc(bad[0])}</small>`:''}<div class="row"><button data-lock="${esc(k)}" aria-pressed="${!!w.lock}">${w.lock?'Unlock':'Lock'}</button>${l.recipes?.[k]?'':`<button data-re="${esc(k)}"${w.lock?' disabled title="Unlock to reroll"':''}>New word</button>`}<button data-snded="${esc(k)}">Change sounds</button><button data-bw="${esc(k)}">Build from parts</button><button data-rm="${esc(k)}">Remove</button></div></td></tr>`:'')
  +(edit?.k==k?`<tr><td colspan="4">${editor()}</td></tr>`:'')}).join('')}
 const SETS=[['water','fire','mother','mountain','tears','big'],['house','dog','sun','teacher','eat','red'],['river','friend','night','sword','sing','new'],['stone','child','star','library','walk','cold']];
@@ -1218,17 +1265,20 @@ function load(x){if(!x||typeof x!='object')throw 0;const d=NEW_DEFAULTS(),l={...
  l.snd=Object.fromEntries(Object.entries(obj(x.snd)).filter(([k,v])=>S[k]&&+v>0).map(([k,v])=>[k,num(v)]));
  if(!Object.keys(l.snd).some(isV)||!Object.keys(l.snd).some(k=>!isV(k)))throw 0;
  l.seed=str(x.seed)||Math.random().toString(36).slice(2,10);l.name=str(x.name)||'Unnamed';['endS','endQ','endX','partS','partQ','partX'].forEach(k=>l[k]=str(l[k]).slice(0,4));
- ['notes','ban','allow','allowCoda','banOnset','banCoda','codaList','link','twist'].forEach(k=>l[k]=str(l[k]));
+ ['notes','ban','allow','allowCoda','banOnset','banCoda','codaList','vpairs','link','twist'].forEach(k=>l[k]=str(l[k]));
  /* earlier saves had one cluster rule for both ends; split it so their words stay the same */
  if(x.codaCl===undefined)l.codaCl={none:'none',flow:'falling',sflow:'sfall',any:'any'}[x.onset]||'falling';
  if(!Array.isArray(x.patterns)){ /* a language saved by the first prototype */
   l.patterns=({CV:[['CV',1]],CVC:[['CV',13],['CVC',7]],CCVC:[['CV',12],['CVC',6],['CCV',3],['CCVC',2]],CCVCC:[['CV',10],['CVC',5],['CCV',3],['CCVC',2],['CVCC',2]]})[x.syl]||PATSETS.simple;
   if(x.tone=='yes')l.tone='two'}
+ l.groups=Object.fromEntries(Object.entries(obj(x.groups)).filter(([,v])=>typeof v=='string'));
  l.patterns=l.patterns.filter(p=>Array.isArray(p)&&typeof p[0]=='string').map(p=>[p[0],num(p[1])]);
  if(!Array.isArray(x.len)){const c=String(x.len||'1,2,2,3').split(',');l.len=[1,2,3,4,5].map(n=>c.filter(v=>+v==n).length)}else l.len=[0,1,2,3,4].map(i=>num(x.len[i]));
  l.pos=Object.fromEntries(Object.entries(obj(x.pos)).filter(([k])=>S[k]).map(([k,v])=>[k,typeof v=='string'?{s:+v.includes('s'),m:+v.includes('m'),e:+v.includes('e')}:{s:num(v?.s??1),m:num(v?.m??1),e:num(v?.e??1)}]));
  const EXTRA_OK={stress:['es'],harmony:['turkish','finnish'],tone:['four']};
  for(const[k,[,o]]of Object.entries(SETTINGS))if(!Object.values(o).includes(l[k])&&!EXTRA_OK[k]?.includes(l[k]))l[k]=d[k]??Object.values(o)[0];
+ const okRule=r=>Array.isArray(r)&&S[r[0]]&&(!r[1]||S[r[1]])&&WHERE[r[2]];
+ l.changes=(Array.isArray(x.changes)?x.changes:[]).filter(okRule);l.allo=(Array.isArray(x.allo)?x.allo:[]).filter(okRule);
  l.sp=Object.fromEntries(Object.entries(obj(x.sp)).filter(([k,v])=>S[k]&&str(v)));
  const okP=p=>Array.isArray(p)&&p.every(s=>Array.isArray(s)&&s.every(t=>typeof t=='string'&&S[bare(t)]));
  const words=o=>Object.fromEntries(Object.entries(obj(o)).filter(([,w])=>w&&okP(w.p)).map(([k,w])=>[k,{p:w.p,...(str(w.o)&&{o:w.o}),...(w.lock&&{lock:true}),...(str(w.from)&&{from:w.from}),...(Array.isArray(w.br)&&{br:w.br.filter(Number.isInteger),brc:w.brc=='-'?'-':' '})}]));
@@ -1244,6 +1294,7 @@ const NAMES={
  codaCl:{none:'listed-only',falling:'first-sound-flows',sfall:'first-sound-flows-or-s-stop',any:'any-pair'},
  coda:{any:'any-consonant',son:'flowing-sounds-only',nas:'nasals-only',list:'listed-only'},
  voice:{any:'may-mix',agree:'must-match'},
+ meet:{any:'any',nostop:'no-two-stops',falling:'first-must-flow',none:'never'},
  side:{b:'before-noun',a:'after-noun'},adp:{b:'preposition',a:'postposition'},
  mark:{suf:'suffix',pre:'prefix',part:'particle',red:'reduplication',none:'none'}};
 const nameOf=(t,v)=>NAMES[t][v]??v,codeOf=(t,v)=>Object.keys(NAMES[t]).find(k=>NAMES[t][k]===v)??v;
@@ -1256,14 +1307,14 @@ function toDoc(l){return withLang(l,()=>{
  const m=spellMap(l),m2=m,sound=x=>({ipa:x,spelling:m[x],frequency:l.snd[x],positionWeights:{start:l.pos[x]?.s??1,middle:l.pos[x]?.m??1,end:l.pos[x]?.e??1}}),inv=Object.keys(l.snd);
  return{format:'kronglang-language',version:1,
  language:{name:l.name,description:l.notes},
- phonology:{consonants:inv.filter(x=>!isV(x)).map(sound),vowels:inv.filter(isV).map(sound),stress:nameOf('stress',l.stress),tone:nameOf('tone',l.tone)},
- phonotactics:{syllablePatterns:l.patterns.map(([pattern,weight])=>({pattern,weight})),
+ phonology:{consonants:inv.filter(x=>!isV(x)).map(sound),vowels:inv.filter(isV).map(sound),stress:nameOf('stress',l.stress),tone:nameOf('tone',l.tone),allophones:(l.allo||[]).map(([phoneme,said,position,after='',before=''])=>({phoneme,said,position,after,before}))},
+ phonotactics:{soundGroups:l.groups,syllablePatterns:l.patterns.map(([pattern,weight])=>({pattern,weight})),
   wordLengthWeights:Object.fromEntries(l.len.map((w,i)=>[i+1,w])),
   onsetClusters:{rule:nameOf('onset',l.onset),alsoAllowed:listOf(l.allow),banned:listOf(l.banOnset)},
   codaClusters:{rule:nameOf('codaCl',l.codaCl),alsoAllowed:listOf(l.allowCoda),banned:listOf(l.banCoda)},
   syllableEndings:{rule:nameOf('coda',l.coda),list:listOf(l.codaList)},
   bannedSequences:listOf(l.ban),maxConsonantsInARow:+l.run,allowDoubledConsonants:l.double=='yes',consonantVoicing:nameOf('voice',l.voice),
-  nasalsMatchNextSound:l.assim=='yes',allowVowelNextToVowel:l.hiatus=='allow',vowelHarmony:l.harmony},
+  nasalsMatchNextSound:l.assim=='yes',allowVowelNextToVowel:l.hiatus!='no',onlyListedVowelPairs:l.hiatus=='list',allowedVowelPairs:listOf(l.vpairs),maxVowelsInARow:+l.vrun,maxConsonantsBeforeVowel:+l.maxo,maxConsonantsAfterVowel:+l.maxc,consonantsAcrossSyllables:nameOf('meet',l.meet),vowelHarmony:l.harmony},
  orthography:{allowSharedSpellings:!!l.share,hardC:!!l.hardc,hyphenBetweenVowels:!!l.hiat,style:l.sty=='marks'?'accent-marks':'letter-pairs',spellingRules:l.orth||'none',customSpellings:{...l.sp}},
  grammar:{extras:{art:l.art,neg:l.neg,pron:l.pron,phrases:l.phrases},soundChanges:l.changes,wordOrder:l.order,adjectivePosition:nameOf('side',l.adj),possessorPosition:nameOf('side',l.own),adpositionType:nameOf('adp',l.adp),
   pluralMarking:nameOf('mark',l.plural),tenseMarking:nameOf('mark',l.tense),marksObject:l.obj=='yes',usesWordForIs:l.be=='yes',
@@ -1281,19 +1332,20 @@ function toDoc(l){return withLang(l,()=>{
 function fromDoc(d){const o=v=>v&&typeof v=='object'?v:{},a=v=>Array.isArray(v)?v:[],join_=v=>a(v).join(' '),yn=v=>v?'yes':'no';
  if(d.version!==1)throw 0;
  const ph=o(d.phonology),pt=o(d.phonotactics),or=o(d.orthography),g=o(d.grammar),gs=o(d.generationSettings),sounds=[...a(ph.consonants),...a(ph.vowels)],ends=o(g.sentenceEndings);
- const x={name:o(d.language).name,notes:o(d.language).description,seed:gs.seed,
+ const x={groups:o(o(d.phonotactics).soundGroups),name:o(d.language).name,notes:o(d.language).description,seed:gs.seed,
   snd:Object.fromEntries(sounds.map(s=>[s.ipa,s.frequency??1])),
   pos:Object.fromEntries(sounds.filter(s=>{const p=o(s.positionWeights);return['start','middle','end'].some(k=>(p[k]??1)!=1)}).map(s=>[s.ipa,{s:s.positionWeights.start??1,m:s.positionWeights.middle??1,e:s.positionWeights.end??1}])),
   patterns:a(pt.syllablePatterns).map(p=>[p.pattern,p.weight]),len:[1,2,3,4,5].map(n=>o(pt.wordLengthWeights)[n]||0),
   allow:join_(o(pt.onsetClusters).alsoAllowed),banOnset:join_(o(pt.onsetClusters).banned),allowCoda:join_(o(pt.codaClusters).alsoAllowed),banCoda:join_(o(pt.codaClusters).banned),
   codaList:join_(o(pt.syllableEndings).list),ban:join_(pt.bannedSequences),run:String(pt.maxConsonantsInARow??3),double:yn(pt.allowDoubledConsonants),
-  assim:yn(pt.nasalsMatchNextSound??true),hiatus:pt.allowVowelNextToVowel===false?'no':'allow',harmony:pt.vowelHarmony||'none',
+  assim:yn(pt.nasalsMatchNextSound??true),hiatus:pt.onlyListedVowelPairs?'list':pt.allowVowelNextToVowel===false?'no':'allow',vpairs:join_(pt.allowedVowelPairs),vrun:String(pt.maxVowelsInARow??4),maxo:String(pt.maxConsonantsBeforeVowel??4),maxc:String(pt.maxConsonantsAfterVowel??4),meet:codeOf('meet',pt.consonantsAcrossSyllables??'any'),harmony:pt.vowelHarmony||'none',
   sty:or.style=='accent-marks'?'marks':'pairs',orth:or.spellingRules=='none'?'':or.spellingRules||'',sp:o(or.customSpellings),share:!!or.allowSharedSpellings,hardc:!!or.hardC,hiat:!!or.hyphenBetweenVowels,
   order:g.wordOrder,obj:yn(g.marksObject),be:yn(g.usesWordForIs??true),
   affix:Object.fromEntries(a(g.affixesAndParticles).map(f=>[f.meaning+codeOf('mark',f.type),{p:f.syllables}])),
   words:Object.fromEntries(a(d.vocabulary).map(w=>[w.english,{p:w.syllables,o:w.customSpelling,lock:!!w.locked,from:w.builtFrom,...(w.wordBreaks&&{br:w.wordBreaks.beforeSyllables,brc:w.wordBreaks.joiner})}])),
   feel:gs.style,comp:gs.compoundNewWords===false?'no':'yes',link:gs.linkingConsonant,profile:gs.frequencyProfile,rolls:o(gs.wordRerolls),recipes:o(gs.recipes),removed:a(gs.removedWords),
   full:gs.completeDictionaryGenerated?1:0,same:o(gs.sharedMeanings),twist:gs.experiments};
+ x.allo=a(ph.allophones).map(r=>[r.phoneme,r.said||'',r.position||'any',r.after||'',r.before||'']);
  for(const[key,table,v]of[['stress','stress',ph.stress],['tone','tone',ph.tone],['onset','onset',o(pt.onsetClusters).rule],['codaCl','codaCl',o(pt.codaClusters).rule],['coda','coda',o(pt.syllableEndings).rule],['voice','voice',pt.consonantVoicing],
   ['adj','side',g.adjectivePosition],['own','side',g.possessorPosition],['adp','adp',g.adpositionType],['plural','mark',g.pluralMarking],['tense','mark',g.tenseMarking]])if(v!==undefined)x[key]=codeOf(table,v);
  for(const[n,k]of[['statement','S'],['question','Q'],['exclamation','X']])if(ends[n]){x['end'+k]=ends[n].punctuation;x['part'+k]=yn(ends[n].usesEndingWord)}
@@ -1411,7 +1463,7 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  else if(d.snd){sel=d.snd;openG.add(TYPE[sel]);DO[L().snd[sel]?'drop':'add']()}
  else if(d.look)look=d.look;
  else if(d.pick){const n=d.pick;if(!picked.includes(n))picked.push(n);else if(picked.length>1)picked=picked.filter(x=>x!=n);mix=mix.map((m,i)=>picked.includes(m)?m:picked[i%picked.length])}
- else if(d.set){const k=d.set;if(L()[k]==d.v)return;change(SETTINGS[k][0].toLowerCase(),l=>{l[k]=d.v;if(k=='sty')l.sp={};if(k=='coda'&&d.v=='list'&&!l.codaList.trim())l.codaList=[...new Set(Object.values(l.words).flatMap(w=>w.p.flatMap(s=>{const f=s.map(bare),i=f.findLastIndex(isV);return f.slice(i+1)})))].join(' ')},COSMETIC.includes(k)?'':k in SHAPE?(['adj','plural'].includes(k)?'compounds':''):'all')}
+ else if(d.set){const k=d.set;if(L()[k]==d.v)return;change(SETTINGS[k][0].toLowerCase(),l=>{l[k]=d.v;if(k=='sty')l.sp={};if(k=='hiatus'&&d.v=='list'&&!l.vpairs.trim())l.vpairs=[...new Set(Object.values(l.words).flatMap(w=>{const f=w.p.flat().map(bare);return f.slice(1).flatMap((x,i)=>isV(x)&&isV(f[i])?[f[i]+x]:[])}))].join(' ');if(k=='coda'&&d.v=='list'&&!l.codaList.trim())l.codaList=[...new Set(Object.values(l.words).flatMap(w=>w.p.flatMap(s=>{const f=s.map(bare),i=f.findLastIndex(isV);return f.slice(i+1)})))].join(' ')},COSMETIC.includes(k)?'':k in SHAPE?(['adj','plural'].includes(k)?'compounds':''):'all')}
  else if(d.quick)addPattern(d.quick);
  else if(d.patdel){if(L().patterns.length<2)note='Keep at least one pattern.';else change('removed a pattern',l=>l.patterns.splice(+d.patdel,1),'all')}
  else if(d.re){change('new word for “'+d.re+'”',l=>{l.rolls[d.re]=(l.rolls[d.re]||0)+1;delete l.words[d.re];word(l,d.re)},'compounds')}
@@ -1429,7 +1481,7 @@ document.onchange=async e=>{const t=e.target,d=t.dataset;
  else if(t.dataset.f){const x=t.dataset.f;change('how common /'+x+'/ is',l=>{l.snd[x]=+t.value;l.profile='custom'},'all')}
   else if(t.id=='freqall'){if(t.value)change('how common every sound is',l=>{l.profile='custom';Object.keys(l.snd).forEach(k=>l.snd[k]=+t.value)},'all')}
  else if(d.pos){const x=d.of;change('where /'+x+'/ may appear',l=>{l.pos[x]={s:1,m:1,e:1,...l.pos[x],[d.pos]:+t.value}},'all')}
- else if(['ban','allow','allowCoda','banOnset','banCoda','codaList'].includes(t.id))change({ban:'banned sequences',allow:'extra start clusters',allowCoda:'extra end clusters',banOnset:'banned start clusters',banCoda:'banned end clusters',codaList:'syllable endings'}[t.id],l=>{l[t.id]=t.value},'all');
+ else if(['ban','allow','allowCoda','banOnset','banCoda','codaList','vpairs'].includes(t.id))change({ban:'banned sequences',allow:'extra start clusters',allowCoda:'extra end clusters',banOnset:'banned start clusters',banCoda:'banned end clusters',codaList:'syllable endings',vpairs:'allowed vowel pairs'}[t.id],l=>{l[t.id]=t.value},'all');
  else if(t.dataset.sp){const x=t.dataset.sp,v=t.value.trim(),lo=v.toLowerCase(),twin=lo?Object.entries(spellMap(L())).filter(([k,y])=>k!=x&&L().snd[k]&&y.toLowerCase()==lo).map(a=>a[0]):[];
   change('spelling of /'+x+'/',l=>{l.spPreset='custom';if(v)l.sp[x]=v;else delete l.sp[x];if(twin.length)l.share=true},'');
   if(twin.length)note='/'+x+'/ and /'+twin.join('/, /')+'/ are now both spelled “'+v+'”. Sharing spellings is turned on.'}
@@ -1578,23 +1630,44 @@ async function piperSay(text,id){const v=await piperLoad(id),ids=piperIds(text,v
  const g=peak>1?1/peak:1,buf=ac.createBuffer(1,pcm.length,v.cfg.audio.sample_rate);buf.getChannelData(0).set(pcm.map(x=>x*g));play(buf);voiceNote('Piper (experimental) · '+id)}
 
 /* ───── which voice is active ───── */
-const WHERE={any:'anywhere',vv:'between vowels',end:'at the end of a word',start:'at the start of a word',syl:'at the end of a syllable',bc:'before a consonant'};
-function evolve(l,w){if(!l.changes?.length||!w.p.length)return w;let p=w.p.map(s=>[...s]);
- for(const[from,to,where]of l.changes){const f=p.flatMap((s,j)=>s.map((t,i)=>({t,j,last:i==s.length-1})));
-  p=p.map(()=>[]);f.forEach((x,i)=>{const b=bare(x.t),a=f[i-1],z=f[i+1],v=y=>y&&isV(bare(y.t));
-   const ok=b==from&&(where=='any'||where=='vv'&&v(a)&&v(z)||where=='end'&&!z||where=='start'&&!a||where=='syl'&&x.last&&!isV(b)||where=='bc'&&z&&!v(z));
-   const out=ok?(to?to+x.t.slice(b.length):''):x.t;if(out)p[x.j].push(out)})}
- const gone=p.map(s=>!s.length),br=w.br?.map(i=>i-gone.slice(0,i).filter(Boolean).length);
- return{...w,p:p.filter(s=>s.length),...(br&&{br})}}
+const WHERE={any:'anywhere',vv:'between vowels',end:'at the end of a word',start:'at the start of a word',syl:'at the end of a syllable',ons:'at the start of a syllable',bc:'before a consonant',str:'in a stressed syllable',uns:'in an unstressed syllable'};
+/* a rule is [from, to, where, sound just before, sound just after]; the last two are optional */
+function applyRules(l,w,list,phonetic,trace){if(!list?.length||!w.p.length)return w;const g=groups(l),sl=surface(l);let p=w.p.map(x=>[...x]),br=w.br?[...w.br]:null,ids=w.p.flat().map((_,i)=>i); /* which original sound each one came from */
+ for(const[from,to,where,prev='',next='']of list){const before=envList(prev,l),after=envList(next,l);if(!before||!after)continue;
+  /* allophones may never turn a vowel into a consonant, or remove a vowel */
+  if(phonetic&&(to?isV(to)!=isV(from):isV(from)))continue;
+  const line=['#'],at=[],strong=stressAt(l,p);
+  p.forEach((sy,j)=>{if(j)line.push(br?.includes(j)?'#':'.');sy.forEach((t,i)=>{at.push({t,j,n:line.length,first:i==0,last:i==sy.length-1});line.push(t)})});line.push('#');
+  const near=(n,d)=>{let k=n+d;if(line[k]=='.')k+=d;return line[k]},v=t=>t!=null&&t!='#'&&isV(bare(t));
+  let changed=false;const next_=p.map(()=>[]),kept=[];
+  at.forEach((x,k)=>{const b=bare(x.t),a=near(x.n,-1),z=near(x.n,1);
+   const ok=b==from&&envFits(before,line,x.n,-1,g)&&envFits(after,line,x.n,1,g)&&(where=='any'||where=='vv'&&v(a)&&v(z)||where=='end'&&z=='#'||where=='start'&&a=='#'||where=='syl'&&x.last&&!isV(b)||where=='ons'&&x.first&&!isV(b)||where=='bc'&&z!='#'&&!v(z)||where=='str'&&x.j==strong||where=='uns'&&x.j!=strong);
+   if(ok)changed=true;const out=ok?(to?to+(isV(to)?x.t.slice(b.length):''):''):x.t;if(out){next_[x.j].push(out);kept.push(ids[k])}});
+  if(!changed)continue;
+  /* sound changes rebuild syllables word by word; allophones keep the ones they were given */
+  const cut=[0,...(br||[]),next_.length],parts=cut.slice(1).map((e,i)=>next_.slice(cut[i],e)).map(q=>phonetic?q.filter(y=>y.length):syll(sl,q.flat())).filter(q=>q.length);
+  ids=kept;p=parts.flat();if(br){let n=0;br=parts.slice(0,-1).map(q=>n+=q.length)}}
+ return{...w,p,...(br&&{br}),...(trace&&{ids})}}
+/* sound changes alter the word itself: how it is spelled and said */
+const evolve=(l,w)=>applyRules(l,w,l.changes);
 const CASUAL=[['t','ʔ','vv'],['t','ʔ','end'],['θ','f','any'],['ð','v','vv'],['l','w','syl'],['h','','start']];
-const ruleText=([a,b,w])=>(b?a+' becomes '+b:a+' is dropped')+' '+WHERE[w];
-function changeCard(){const l=L();return`<div class="card"><b>Sound changes</b><p class="mut">Shift how words are said and spelled. Rules run top to bottom, and removing one undoes it.</p>${(l.changes||[]).map((r,i)=>`<div class="row"><span>${esc(ruleText(r))}</span><button data-sc="${i}">Remove</button></div>`).join('')}
-<div class="row"><label>Change <input id="scfrom" size="4" placeholder="t"></label><label>to <input id="scto" size="4" placeholder="ʔ (empty drops it)"></label><label>when <select id="scwhere">${Object.entries(WHERE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><button data-sc="add">Add rule</button></div>
-<div class="row"><button data-sc="casual">Add casual speech rules</button></div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const k=b.dataset.sc;let add=[];
- if(k=='add'){const from=$('scfrom').value.trim().normalize('NFC'),to=$('scto').value.trim().normalize('NFC');if(!S[from]||to&&!S[to]){b.textContent='Use one known sound in each box';return}add=[[from,to,$('scwhere').value]]}
+const ruleText=([a,b,w,p,n])=>(b?a+' becomes '+b:a+' is dropped')+' '+WHERE[w]+(p?', after '+p:'')+(n?', before '+n:'');
+const RULESETS={sc:['changes','Sound changes','Shift how words are said and spelled. Rules run top to bottom, and removing one undoes it.','sound changes'],
+ al:['allo','Allophones (pronunciation only)','Say a sound differently in certain places. Spelling and your sound list stay the same.','allophones']};
+function ruleCard(id){const l=L(),[key,title,text]=RULESETS[id],box=(n,label,hint)=>`<label>${label} <input id="${id}${n}" size="8" placeholder="${hint}"></label>`;
+ return`<div class="card"><b>${title}</b><p class="mut">${text}</p><p><small>Rules apply in numbered order, and each one sees the results of those above it. With “t becomes s” then “s becomes h”, a t ends up as h.</small></p>${(l[key]||[]).map((r,i)=>`<div class="row"><span>${i+1}. ${esc(ruleText(r))}</span>${i?`<button data-rule="${id}:u${i}" aria-label="Move rule ${i+1} up">Move up</button>`:''}<button data-rule="${id}:${i}">Remove</button></div>`).join('')}
+<div class="row">${box('from',id=='al'?'Sound':'Change','t')}${box('to',id=='al'?'is said':'to',id=='al'?'tʰ':'ʔ (empty drops it)')}<label>when <select id="${id}where">${Object.entries(WHERE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
+<div class="row">${box('prev','only after','any')}${box('next','only before','any')}<button data-rule="${id}:add">Add rule</button></div>
+<p><small>“After” and “before” take a sequence of sounds or groups (V vowel, C consonant, N nasal, L liquid, G glide, F fricative, P stop), plus . for a syllable break inside a word and # for the start or end of a word. They don’t stand in for each other. For example, after “V .” or before “C #”.</small></p>${id=='sc'?'<div class="row"><button data-rule="sc:casual">Add casual speech rules</button></div>':''}</div>`}
+const changeCard=()=>ruleCard('sc')+ruleCard('al');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rule]');if(!b)return;const[id,k]=b.dataset.rule.split(':'),[key,,,what]=RULESETS[id];let add=[];
+ if(k=='add'){const val=n=>$(id+n).value.trim().normalize('NFC'),from=val('from'),to=val('to'),prev=val('prev'),next=val('next'),near=x=>envList(x,L());
+  if(!S[from]||to&&!S[to]||!near(prev)||!near(next)){b.textContent='Use known sounds, groups, . or #';return}
+  if(id=='al'&&(to?isV(to)!=isV(from):isV(from))){b.textContent='An allophone can’t remove a vowel or swap vowel and consonant';return}
+  const r=[from,to,$(id+'where').value,prev,next];while(r.length>3&&!r.at(-1))r.pop();add=[r]}
  if(k=='casual')add=CASUAL;
- change('sound changes',l=>{const c=l.changes||[];l.changes=k=='add'||k=='casual'?[...c,...add.filter(r=>!c.some(x=>x.join()==r.join()))]:c.filter((_,i)=>i!=+k)},'');show()});
+ if(k[0]=='u'){const i=+k.slice(1);change(what,l=>{const c=[...l[key]];[c[i-1],c[i]]=[c[i],c[i-1]];l[key]=c},'');show();return}
+ change(what,l=>{const c=l[key]||[];l[key]=k=='add'||k=='casual'?[...c,...add.filter(r=>!c.some(x=>x.join()==r.join()))]:c.filter((_,i)=>i!=+k)},'');show()});
 for(const v of ['aɪ','aʊ','eɪ','ɔɪ','əʊ','ɒɪ','æʊ']){F[v]=F[v[0]]||F.a;FALL[v]=[[...v].map(c=>({'ɪ':'i','ʊ':'u','ɒ':'ɔ','æ':'a'})[c]||c).join(' ')]}
 function vowelRows(){const all=TYPES.find(t=>t[0]=='Vowels')[2].split(' ').filter(x=>S[x]),used=new Set();
  return[['Front vowels','Tongue forward',x=>'i e ɛ æ y ø œ ɪ'.split(' ').includes(x)],['Central vowels','Tongue in the middle',x=>'a ə ɨ'.split(' ').includes(x)],['Back vowels','Tongue pulled back',x=>'u o ɔ ɯ ʊ'.split(' ').includes(x)],['Diphthongs','Glide from one vowel to another',x=>x in GLIDE],['Long vowels','Held longer',x=>x.endsWith('ː')],['Nasal and other vowels','Air also through the nose',()=>true]].map(([g,info,f])=>{const xs=all.filter(x=>!used.has(x)&&f(x));xs.forEach(x=>used.add(x));return[g,info,xs.join(' ')]}).filter(r=>r[2])}
@@ -1655,7 +1728,7 @@ function toSounds(l,word){const m=spellMap(l),own={};for(const x in l.snd)if(m[x
  return out}
 /* try small repairs (add a vowel, drop or swap a sound) until the rules are met */
 function fit(l,f){const vs=Object.keys(l.snd).filter(isV).sort((a,b)=>l.snd[b]-l.snd[a]),cons=Object.keys(l.snd).filter(x=>!isV(x));
- const bad=x=>x.some(t=>isV(t))?check(l,syll(x),{patterns:true,harmony:true}).length:99;
+ const bad=x=>x.some(t=>isV(t))?check(l,syll(l,x),{patterns:true,harmony:true}).length:99;
  for(let n=0;n<8&&bad(f);n++){const tries=[];
   f.forEach((x,i)=>{for(const y of(isV(x)?vs:cons))if(y!=x)tries.push([(SUB[x]||'').split(' ').includes(y)?.5:2,f.toSpliced(i,1,y)]);tries.push([3,f.toSpliced(i,1)])});
   for(let i=0;i<=f.length;i++)for(const v of vs.slice(0,3))tries.push([1,f.toSpliced(i,0,v)]);

@@ -93,6 +93,7 @@ button.card{margin:0}
 .letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem}
 .letters label{display:flex;align-items:center;gap:.3rem;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem}
 .letters input{width:100%;min-width:0;font-family:var(--serif);color:var(--lang)}
+.letters label.lt{display:block}.lt .lr{display:flex;align-items:center;gap:.3rem}.lt .lr .quiet{padding:0 .3rem;border-radius:6px;flex:none}.lt .shr{display:block;color:var(--mut);margin-top:.15rem;padding-left:.2rem}
 .sym{min-width:2rem;font-size:1.35rem;text-align:center}
 
 /* start */
@@ -352,7 +353,7 @@ function join(l,a,b,kind='compound',inner){if(!a.length||!b.length)return[...a,.
 /* ───────── dictionary ───────── */
 const soundKey=p=>flatB(p).join(' ');
 const wform=(l,w,m)=>spell(l,w,m).toLowerCase(),SPELLED=new WeakMap;
-function spelled(l,m){const n=Object.keys(l.words).length,sig=JSON.stringify(m)+l.orth;let c=SPELLED.get(l.words);if(!c||c.n!=n||c.sig!=sig){c=new Set(Object.values(l.words).filter(w=>w.p.length||w.o).map(w=>wform(l,w,m)));c.n=n;c.sig=sig;SPELLED.set(l.words,c)}return c}
+function spelled(l,m){const n=Object.keys(l.words).length,sig=JSON.stringify(m)+l.orth+(l.hardc?'c':'')+(l.hiat?'h':'');let c=SPELLED.get(l.words);if(!c||c.n!=n||c.sig!=sig){c=new Set(Object.values(l.words).filter(w=>w.p.length||w.o).map(w=>wform(l,w,m)));c.n=n;c.sig=sig;SPELLED.set(l.words,c)}return c}
 /* replaces repeats that are already saved; words you locked or typed yourself stay */
 function dedupe(l){const m=spellMap(l),seen=new Set,again=[],own=([k,w])=>w.lock||w.o||l.recipes?.[k];
  for(const[k,w]of Object.entries(l.words).sort((a,b)=>!!own(b)-!!own(a))){if(!w.p.length&&!w.o)continue;const f=wform(l,w,m);if(seen.has(f)&&!own([k,w]))again.push(k);else seen.add(f)}
@@ -404,10 +405,17 @@ const defaultSp=(l,x)=>(l.sty=='marks'&&MARKS[x])||S[x].sp;
 /* every sound gets its own spelling; a clash among defaults is resolved in a fixed order */
 function spellMap(l){const m={},used=new Set();const inv=Object.keys(S).filter(x=>l.snd[x]||l.sp[x]);
  inv.forEach(x=>{if(l.sp[x]){m[x]=l.sp[x];used.add(l.sp[x])}});
- inv.forEach(x=>{if(m[x])return;const c=[defaultSp(l,x),...(ALT[x]||[]),S[x].sp,x];m[x]=c.find(s=>!used.has(s))||x;used.add(m[x])});return m}
+ inv.forEach(x=>{if(m[x])return;const c=[defaultSp(l,x),...(ALT[x]||[]),S[x].sp,x];m[x]=l.share?c[0]:c.find(s=>!used.has(s))||x;used.add(m[x])});return m}
+/* take the accents off a spelling: š→s, è→e, ø→o. Letters that end up the same are fine when sharing is on */
+const FOLD={'ø':'o','æ':'ae','œ':'oe','ʿ':'’','đ':'d','ł':'l'},fold=t=>[...t].map(c=>FOLD[c]??c).join('').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
 function spell(l,w,m=spellMap(l)){if(w.o)return w.o;if(!w.p.length)return'—';
- if(w.br){const cut=[0,...w.br,w.p.length];return cut.slice(1).map((e,i)=>spell(l,{p:w.p.slice(cut[i],e)},m)).join(w.brc||' ')}const all=new Set(Object.values(m));let out='',prev='',i=0;const f=w.p.flatMap(s=>{const c=s.map(bare),v=c.findIndex(isV);return c.map((b,j)=>[b,j>v])});
- for(const t of w.p.flat()){const b=bare(t),g=ortho(l.orth,m[b]??defaultSp(l,b),b,f,i++);if(prev&&all.has(prev+g))out+='·';out+=g+t.slice(b.length);prev=g}if(l.orth=='yo')out=out.normalize('NFD').replace(/\u0304/g,'').replace(/n([\u0300\u0301])/g,'$1n');return out.normalize('NFC')}
+ if(w.br){const cut=[0,...w.br,w.p.length];return cut.slice(1).map((e,i)=>spell(l,{p:w.p.slice(cut[i],e)},m)).join(w.brc||' ')}const all=new Set(Object.values(m));let out='',prev='',pb='',i=0;const f=w.p.flatMap(s=>{const c=s.map(bare),v=c.findIndex(isV);return c.map((b,j)=>[b,j>v])}),bd=new Set;{let n=0;for(const s of w.p){bd.add(n);n+=s.length}}
+ for(const t of w.p.flat()){const b=bare(t),idx=i++;let g=ortho(l.orth,m[b]??defaultSp(l,b),b,f,idx);
+  /* rule: hard c. k is written c unless e or i follows (needs c to be free) */
+  if(l.hardc&&b=='k'&&g=='k'&&!all.has('c')&&!['e','i','ɛ','ɪ'].includes(f[idx+1]?.[0]))g='c';
+  /* rule: two vowels meeting across a syllable are written with a hyphen */
+  if(l.hiat&&idx&&bd.has(idx)&&pb&&isV(pb)&&isV(b))out+='-';else if(prev&&all.has(prev+g))out+='·';
+  out+=g+t.slice(b.length);prev=g;pb=b}if(l.orth=='yo')out=out.normalize('NFD').replace(/\u0304/g,'').replace(/n([\u0300\u0301])/g,'$1n');return out.normalize('NFC')}
 function ortho(o,g,b,f,i){const nx=f[i+1]?.[0],pv=f[i-1]?.[0],fr=nx=='i'||nx=='e';
  if(o=='es'){if(b=='k'&&g=='c'&&fr)return'qu';if(b=='g'&&g=='g'&&fr)return'gu';if(b=='r'&&g=='rr'&&!i)return'r';if(b=='w'&&g=='w')return!pv||isV(pv)?'hu':'u'}
  if(o=='ko'){if(f[i][1]&&['p','t','k'].includes(b))return b;if(b=='l'&&g=='r'&&(f[i][1]||pv=='l'))return'l'}
@@ -425,7 +433,7 @@ function health(l){const out=[];
  if(l.coda=='list'&&!entries(l.codaList,l).length)out.push('Syllable endings are set to “only the ones I list”, but the list is empty.');
  for(const x of[l.allow,l.allowCoda,l.banOnset,l.banCoda].join(' ').split(/[\s,]+/).filter(Boolean)){const t=tokens(x,l);if(t&&t.length<2)out.push(`“${x}” in a cluster list needs at least two consonants.`)}
  for(const x of[l.ban,l.allow,l.allowCoda,l.banOnset,l.banCoda,l.codaList].join(' ').split(/[\s,]+/).filter(Boolean))if(!tokens(x.replace(/#/g,''),l))out.push(`“${x}” has a symbol Kronglang doesn’t know.`);
- const m=spellMap(l),seen={};for(const x in l.snd)(seen[m[x]]||=[]).push(x);for(const[g,xs]of Object.entries(seen))if(xs.length>1)out.push(`/${xs.join('/ and /')}/ are both spelled “${g}”.`);
+ const m=spellMap(l),seen={};if(!l.share)for(const x in l.snd)(seen[m[x]]||=[]).push(x);for(const[g,xs]of Object.entries(seen))if(xs.length>1)out.push(`/${xs.join('/ and /')}/ are both spelled “${g}”.`);
  return out}
 
 /* ───────── inventing languages ───────── */
@@ -793,10 +801,20 @@ function profileRow(){const l=L(),c=l.profile||'custom',cons=Object.keys(l.snd).
 function freqPage(){let h=head('Frequency','Choose how often each of your sounds turns up.')+levelBar()+profileRow()+settingsHead('Fine-tune one sound or rule at a time.')+(level<1?`<p><button class="link" data-level="1">Show intermediate controls</button><br><small>Adds how common each single sound is.</small></p>`:freqCard()||'<p>Add some sounds on the Sounds page first.</p>');
  if(level>=2)h+=`<h3>Before the vowel (start of a syllable)</h3>${chips('onset',CLUSTER.onset)}${field('allow','Extra start clusters','e.g. kn ps')}${field('banOnset','Never at the start','e.g. tl dl')}<h3>After the vowel (end of a syllable)</h3>${chips('codaCl',CLUSTER.codaCl)}${field('allowCoda','Extra end clusters','e.g. ks')}${field('banCoda','Never at the end','e.g. mp')}<h3>Anywhere in a word</h3>${field('ban','Sounds that can’t touch','e.g. #tl nk k# VV')}`;
  return h}
-function spellPage(){const l=L(),sm=spellMap(l),xs=mine(),now=spNow(l);
- return head('Spelling','How your sounds are written. Changing this never changes how words sound.')
+function spellPage(){const l=L(),sm=spellMap(l),xs=mine(),now=spNow(l),by={};
+ for(const x of xs)(by[sm[x].toLowerCase()]||=[]).push(x);
+ const shared=Object.entries(by).filter(([,a])=>a.length>1),twins=x=>by[sm[x].toLowerCase()].filter(y=>y!=x),cTaken=xs.some(x=>x!='k'&&sm[x].toLowerCase()=='c');
+ const box=x=>{const t=twins(x),d=defaultSp(l,x),custom=l.sp[x]!==undefined;
+  return`<label class="lt" title="like ${esc(S[x].h)}"><span class="lr">${hear(x)}<b class="sym" style="color:var(--ink)">${tie(x)}</b><input data-sp="${x}" size="4" value="${esc(sm[x])}" placeholder="${esc(d)}" aria-label="Spelling of ${x}">${custom?`<button type="button" class="quiet" data-sprst="${x}" title="Back to “${esc(d)}”" aria-label="Reset the spelling of ${x}">↺</button>`:''}</span>${t.length?`<small class="shr">same as ${t.map(tie).join(' ')}</small>`:''}</label>`};
+ const groups=TYPES.map(([n,,list])=>[n,list.split(' ').filter(x=>l.snd[x])]).filter(g=>g[1].length);
+ const sharedNote=shared.length?'<p class="mut">Written alike: '+shared.map(([g,a])=>`${a.map(x=>'/'+tie(x)+'/').join(' and ')} as “${esc(g)}”`).join('; ')+'.</p>':'';
+ return head('Spelling','How your sounds are written. Changing this never changes how words sound.')+levelBar()
  +presetBox('One click respells every sound.',[['Spelling style',SPELLS.filter(p=>!p.ref||(l.ref&&REF[l.ref[0]])).map(p=>pbtn('spell',p.id,p.ref?'Like '+l.ref[0]:p.name,p.ref?'The letters this language started with':p.desc,now==p.id))]])
- +settingsHead('Change the letters for single sounds.')+(xs.length?`<div class="letters">${xs.map(x=>`<label title="like ${esc(S[x].h)}">${hear(x)}<b class="sym" style="color:var(--ink)">${tie(x)}</b><input data-sp="${x}" size="4" value="${esc(sm[x])}" aria-label="Spelling of ${x}"></label>`).join('')}</div>`:'<p>Add some sounds on the Sounds page first.</p>')}
+ +(level<2?'':`<section class="card" aria-label="Spelling rules"><h3 style="margin-top:0">Spelling rules</h3>
+  <p>${shared.length?'These sounds are written alike: '+shared.map(([g,a])=>`<b>${a.map(x=>'/'+tie(x)+'/').join(' and ')}</b> as “${esc(g)}”`).join('; ')+'. Words that differ only in those sounds look identical on the page, the way English “read” (now) and “read” (before) do.':'Every sound has its own spelling right now.'}</p>
+  <div class="row"><button data-do="share" aria-pressed="${!!l.share}" class="${l.share?'on':''}">${l.share?'✓ ':''}Let sounds share a spelling</button><button data-do="hardc" aria-pressed="${!!l.hardc}" class="${l.hardc?'on':''}"${!l.snd.k||cTaken&&!l.hardc?' disabled':''}>${l.hardc?'✓ ':''}Hard c: k as c, except before e or i</button><button data-do="hiat" aria-pressed="${!!l.hiat}" class="${l.hiat?'on':''}">${l.hiat?'✓ ':''}Hyphen between vowels in a row</button></div>
+  <p class="mut"><small>Sharing: off keeps your starting spellings apart by changing a clash for you. On, they stay exactly as set. A spelling you type yourself is always kept, and typing one another sound already uses turns sharing on. Hard c writes k as c unless e or i follows (cat, kit); it needs c to be unused and /k/ in your sounds. The hyphen rule writes ka-i instead of kai when two vowels meet across a syllable.</small></p></section>`)
+ +settingsHead('Change the letters for single sounds. Leave a box empty to go back to the starting spelling.')+(level<1?`<p><button class="link" data-level="1">Show intermediate controls</button><br><small>Adds a spelling box for every sound.</small></p>`:(level<2?sharedNote+`<p><button class="link" data-level="2">Show advanced controls</button><br><small>Adds sharing, hard c and hyphen rules.</small></p>`:'')+(xs.length?groups.map(([n,g])=>`<h3>${n}</h3><div class="letters">${g.map(box).join('')}</div>`).join(''):'<p>Add some sounds on the Sounds page first.</p>'))}
 /* ───────── presets: one click fills in several settings ───────── */
 const pbtn=(group,id,name,desc,on,off)=>`<button data-preset="${group}:${id}" class="${on?'on':''}" aria-pressed="${!!on}"${off?' disabled':''}><b>${name}</b><small>${desc}</small></button>`;
 const presetBox=(hint,groups)=>`<section class="presetbox" aria-label="Presets"><h2>Presets</h2><p class="mut">${hint}</p>${groups.map(([t,items])=>`${t?`<h3>${t}</h3>`:'<div style="height:.7rem"></div>'}<div class="plist">${items.join('')}</div>`).join('')}</section>`;
@@ -848,6 +866,7 @@ const SPELLS=[
  {id:'pairs',name:'Letter pairs',desc:'sh, ch, th',sty:'pairs',map:''},
  {id:'marks',name:'Accent marks',desc:'š, č, ţ',sty:'marks',map:''},
  {id:'plain',name:'Plain keyboard',desc:'No accented letters; handy for game code',sty:'pairs',map:'ʔ:\',ʕ:gh,ħ:hh,ɛ:eh,ɔ:aw,ə:uh,y:ue,ø:oe,ɨ:ih,æ:ae,ɯ:uu',plain:1},
+ {id:'flat',name:'No accents',desc:'Plain a–z only; sounds may share a letter',sty:'pairs',map:'',fold:1,share:1},
  {id:'central',name:'Central European',desc:'š, č, ž, c, j',sty:'marks',map:'ʃ:š,tʃ:č,ʒ:ž,dʒ:dž,ts:c,j:j,x:ch,ɲ:ň'},
  {id:'spanish',name:'Spanish style',desc:'ch, ñ, j, y',sty:'pairs',map:'ɲ:ñ,x:j,tʃ:ch,j:y,r:rr,ɾ:r,k:c'},
  {id:'french',name:'French style',desc:'ch, ou, gn, é',sty:'pairs',map:'ʃ:ch,tʃ:tch,ʒ:j,dʒ:dj,u:ou,y:u,ø:eu,ɲ:gn,e:é,ɛ:è'},
@@ -856,7 +875,8 @@ const SPELLS=[
  {id:'storybook',name:'Old fantasy',desc:'ae, dh, kh, y',sty:'pairs',map:'æ:ae,ð:dh,θ:th,x:kh,ɣ:gh,k:c,j:y,ə:e,y:ÿ'},
  {id:'ref',ref:1,map:''}];
 const spNow=l=>l.spPreset||(!Object.keys(l.sp).length&&!l.orth?l.sty:l.ref&&REF[l.ref[0]]?'ref':'custom');
-function applySpelling(l,p){l.spPreset=p.id;l.sp={};l.orth='';
+function applySpelling(l,p){l.spPreset=p.id;l.sp={};l.orth='';l.share=!!p.share;
+ if(p.fold){l.sty='pairs';for(const x of Object.keys(l.snd)){const f=fold(S[x].sp);if(f!=S[x].sp)l.sp[x]=f}return}
  if(p.ref){const r=REF[l.ref[0]];l.sty='pairs';l.orth=r[12]||'';for(const q of r[3].split(',')){const[k,v]=q.split(':');if(l.snd[k])l.sp[k]=v}return}
  l.sty=p.sty;const want=Object.fromEntries(p.map.split(',').filter(Boolean).map(q=>{const i=q.indexOf(':');return[q.slice(0,i),q.slice(i+1)]}));
  /* commonest sounds choose first, and no two sounds may share a spelling */
@@ -1216,7 +1236,7 @@ function toDoc(l){return withLang(l,()=>{
   syllableEndings:{rule:nameOf('coda',l.coda),list:listOf(l.codaList)},
   bannedSequences:listOf(l.ban),maxConsonantsInARow:+l.run,allowDoubledConsonants:l.double=='yes',consonantVoicing:nameOf('voice',l.voice),
   nasalsMatchNextSound:l.assim=='yes',allowVowelNextToVowel:l.hiatus=='allow',vowelHarmony:l.harmony},
- orthography:{style:l.sty=='marks'?'accent-marks':'letter-pairs',spellingRules:l.orth||'none',customSpellings:{...l.sp}},
+ orthography:{allowSharedSpellings:!!l.share,hardC:!!l.hardc,hyphenBetweenVowels:!!l.hiat,style:l.sty=='marks'?'accent-marks':'letter-pairs',spellingRules:l.orth||'none',customSpellings:{...l.sp}},
  grammar:{wordOrder:l.order,adjectivePosition:nameOf('side',l.adj),possessorPosition:nameOf('side',l.own),adpositionType:nameOf('adp',l.adp),
   pluralMarking:nameOf('mark',l.plural),tenseMarking:nameOf('mark',l.tense),marksObject:l.obj=='yes',usesWordForIs:l.be=='yes',
   sentenceEndings:Object.fromEntries([['statement','S'],['question','Q'],['exclamation','X']].map(([n,k])=>[n,{punctuation:l['end'+k],usesEndingWord:l['part'+k]=='yes'}])),
@@ -1240,7 +1260,7 @@ function fromDoc(d){const o=v=>v&&typeof v=='object'?v:{},a=v=>Array.isArray(v)?
   allow:join_(o(pt.onsetClusters).alsoAllowed),banOnset:join_(o(pt.onsetClusters).banned),allowCoda:join_(o(pt.codaClusters).alsoAllowed),banCoda:join_(o(pt.codaClusters).banned),
   codaList:join_(o(pt.syllableEndings).list),ban:join_(pt.bannedSequences),run:String(pt.maxConsonantsInARow??3),double:yn(pt.allowDoubledConsonants),
   assim:yn(pt.nasalsMatchNextSound??true),hiatus:pt.allowVowelNextToVowel===false?'no':'allow',harmony:pt.vowelHarmony||'none',
-  sty:or.style=='accent-marks'?'marks':'pairs',orth:or.spellingRules=='none'?'':or.spellingRules||'',sp:o(or.customSpellings),
+  sty:or.style=='accent-marks'?'marks':'pairs',orth:or.spellingRules=='none'?'':or.spellingRules||'',sp:o(or.customSpellings),share:!!or.allowSharedSpellings,hardc:!!or.hardC,hiat:!!or.hyphenBetweenVowels,
   order:g.wordOrder,obj:yn(g.marksObject),be:yn(g.usesWordForIs??true),
   affix:Object.fromEntries(a(g.affixesAndParticles).map(f=>[f.meaning+codeOf('mark',f.type),{p:f.syllables}])),
   words:Object.fromEntries(a(d.vocabulary).map(w=>[w.english,{p:w.syllables,o:w.customSpelling,lock:!!w.locked,from:w.builtFrom,...(w.wordBreaks&&{br:w.wordBreaks.beforeSyllables,brc:w.wordBreaks.joiner})}])),
@@ -1289,7 +1309,10 @@ async function download(ls,name,all){try{const d=await window.claude?.use('downl
 const newLang=()=>{const[l]=inventSet('Balanced',1,langs);l.draft=1;place(l);sel='';last=null};
 const keep=i=>{cands[i].saved=true;langs.push(cands[i]);cur=langs.length-1;cands.splice(i,1);sel='';last=null};
 function addPattern(s){s=s.trim();if(!s)return;if(!parsePattern(s,L())){note=`“${s}” can’t be read. Use C, V, N, L, G, F, P or sounds, with the vowels together.`;return}change('added pattern '+s,l=>l.patterns.push([s,3]),'all')}
-const DO={bwsave:bwSave,gentext:()=>{txtOut=plainText(L())},gensample:()=>{txtOut=sampleText(L())},savetext:()=>{L().saved=true;saveText();show()},copytext:()=>{(navigator.clipboard?.writeText(txtOut)||Promise.reject()).then(()=>{note='Copied.';show()},()=>{note='Copying was blocked. Select the text and copy it.';show()})},gens:()=>{src=genSent(slen)},showall:()=>{listAll=true},fulldict:()=>{const l=L();if(l.full||busy)return;busy=1;note='Generating your dictionary… this takes a few seconds.';setTimeout(()=>{try{let n=Object.keys(l.words).length;for(const k of FULL){if(n>=2000)break;if(!l.words[k]){word(l,k);n++}}l.full=1;delete l.draft;flash=null;note='Done. Your dictionary now has '+Object.keys(l.words).length+' words.'}catch(e){note='Something went wrong while generating the dictionary.'}busy=0;show()},40)},scratch:()=>{const l=newBase('From scratch');zipf(l,['t','k','n','s','m','l','p'],8,.4);zipf(l,['a','i','u','e','o'],9,.4);l.patterns=[['CV',5],['CVC',2],['V',1]];l.len=LENS.mid.slice();l.stress='0';l.sty='pairs';settle(l);Object.assign(l,{order:'SVO',adj:'a',own:'b',adp:'b',plural:'suf',tense:'suf',obj:'no',be:'yes'});finish(l);place(l);sel='';last=null;flash=null;made=0;setLevel(2);tab='sounds';note='A small blank-slate language. Advanced controls are switched on: add sounds and rules as you like.'},
+const DO={share:()=>{const on=!L().share;change(on?'letting sounds share a spelling':'keeping sounds apart',l=>{l.spPreset='custom';l.share=on},'')},
+hardc:()=>{const on=!L().hardc;change(on?'writing k as c':'writing k as k',l=>{l.hardc=on},'')},
+hiat:()=>{const on=!L().hiat;change(on?'hyphens between vowels':'no hyphens between vowels',l=>{l.hiat=on},'')},
+bwsave:bwSave,gentext:()=>{txtOut=plainText(L())},gensample:()=>{txtOut=sampleText(L())},savetext:()=>{L().saved=true;saveText();show()},copytext:()=>{(navigator.clipboard?.writeText(txtOut)||Promise.reject()).then(()=>{note='Copied.';show()},()=>{note='Copying was blocked. Select the text and copy it.';show()})},gens:()=>{src=genSent(slen)},showall:()=>{listAll=true},fulldict:()=>{const l=L();if(l.full||busy)return;busy=1;note='Generating your dictionary… this takes a few seconds.';setTimeout(()=>{try{let n=Object.keys(l.words).length;for(const k of FULL){if(n>=2000)break;if(!l.words[k]){word(l,k);n++}}l.full=1;delete l.draft;flash=null;note='Done. Your dictionary now has '+Object.keys(l.words).length+' words.'}catch(e){note='Something went wrong while generating the dictionary.'}busy=0;show()},40)},scratch:()=>{const l=newBase('From scratch');zipf(l,['t','k','n','s','m','l','p'],8,.4);zipf(l,['a','i','u','e','o'],9,.4);l.patterns=[['CV',5],['CVC',2],['V',1]];l.len=LENS.mid.slice();l.stress='0';l.sty='pairs';settle(l);Object.assign(l,{order:'SVO',adj:'a',own:'b',adp:'b',plural:'suf',tense:'suf',obj:'no',be:'yes'});finish(l);place(l);sel='';last=null;flash=null;made=0;setLevel(2);tab='sounds';note='A small blank-slate language. Advanced controls are switched on: add sounds and rules as you like.'},
 suggest:()=>{wm.kind='thing';wm.en='';wm.pick=-1;wm.msg='';wm.lang=L().seed;
  const taken=new Set(Object.values(L().words).map(x=>soundKey(x.p)));wm.n++;wm.opts=[];for(let i=0;i<6;i++){const p=makeOpt('random','a'+wm.n,i,taken);if(p)wm.opts.push(p)}
  if(!wm.opts.length)wm.msg='No word fits the current rules. Loosen a rule on the Sounds or Word shapes page.'},
@@ -1339,6 +1362,7 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  if(d.preset){const[g,id]=d.preset.split(':');applyPreset(g,id);show();if(g=='quick'||g=='recipe')$(g=='quick'?'ideas':'builder')?.scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(d.vg){vgAct(d.vg);show();return}
  if(d.say){sayRec(d.say);return}
+ if(d.sprst){const x=d.sprst;change('spelling of /'+x+'/',l=>{l.spPreset='custom';delete l.sp[x]},'');show();return}
  if(d.do=='read'){pasteTxt=$('paste').value;speak(pasteTxt);return}
  if(d.lock){const w=L().words[d.lock];w.lock=!w.lock;list();save();return}
  if(b.id=='new'){newLang();tab='home'}
@@ -1377,7 +1401,9 @@ document.onchange=async e=>{const t=e.target,d=t.dataset;
   else if(t.id=='freqall'){if(t.value)change('how common every sound is',l=>{l.profile='custom';Object.keys(l.snd).forEach(k=>l.snd[k]=+t.value)},'all')}
  else if(d.pos){const x=d.of;change('where /'+x+'/ may appear',l=>{l.pos[x]={s:1,m:1,e:1,...l.pos[x],[d.pos]:+t.value}},'all')}
  else if(['ban','allow','allowCoda','banOnset','banCoda','codaList'].includes(t.id))change({ban:'banned sequences',allow:'extra start clusters',allowCoda:'extra end clusters',banOnset:'banned start clusters',banCoda:'banned end clusters',codaList:'syllable endings'}[t.id],l=>{l[t.id]=t.value},'all');
- else if(t.dataset.sp){const x=t.dataset.sp;const v=t.value.trim().toLowerCase(),other=v&&Object.entries(spellMap(L())).find(([k,y])=>k!=x&&L().snd[k]&&y.toLowerCase()==v);if(other){note='/'+other[0]+'/ already uses “'+v+'”. Pick a different spelling.';show()}else change('spelling of /'+x+'/',l=>{l.spPreset='custom';if(t.value.trim())l.sp[x]=t.value.trim();else delete l.sp[x]},'')}
+ else if(t.dataset.sp){const x=t.dataset.sp,v=t.value.trim(),lo=v.toLowerCase(),twin=lo?Object.entries(spellMap(L())).filter(([k,y])=>k!=x&&L().snd[k]&&y.toLowerCase()==lo).map(a=>a[0]):[];
+  change('spelling of /'+x+'/',l=>{l.spPreset='custom';if(v)l.sp[x]=v;else delete l.sp[x];if(twin.length)l.share=true},'');
+  if(twin.length)note='/'+x+'/ and /'+twin.join('/, /')+'/ are now both spelled “'+v+'”. Sharing spellings is turned on.'}
  else if(d.pat){if(!parsePattern(t.value.trim(),L()))note=`“${t.value}” can’t be read, so the pattern was left as it was.`;else change('a syllable pattern',l=>{l.patterns[+d.pat][0]=t.value.trim()},'all')}
  else if(d.patw)change('how common a pattern is',l=>{l.patterns[+d.patw][1]=Math.max(0,Math.min(20,+t.value||0))},'all');
  else if(d.len){const v=+t.value;if(!v&&L().len.every((w,i)=>i==+d.len||!w))note='At least one word length must be possible.';else change('word length',l=>{l.len[+d.len]=v},'all')}

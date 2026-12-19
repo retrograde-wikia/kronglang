@@ -146,7 +146,7 @@ textarea{width:100%;min-height:6rem}
 .flash{position:sticky;top:-2.2rem;z-index:5;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;margin:0 0 1.2rem;font-size:.95rem}
 #page .warn{border-color:var(--warn)}.warn p{margin:.2rem 0}
 .scroll{overflow-x:auto}
-input.n{width:5rem}.wide{width:100%}input[type=range]{padding:0;vertical-align:middle;accent-color:var(--ui)}
+input.n{width:5rem}.fbar{display:inline-block;height:.55rem;border-radius:.3rem;background:var(--ui);vertical-align:middle;min-width:2px}.resgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.4rem .9rem}.resgrid>div{display:flex;align-items:center;gap:.5rem}.resgrid .sym{min-width:2rem}.res h2{margin-top:1.6rem}.res th{font-weight:600;width:42%}.res td:last-child{text-align:right;white-space:nowrap}.wide{width:100%}input[type=range]{padding:0;vertical-align:middle;accent-color:var(--ui)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem;margin:.8rem 0}.opt{display:flex;gap:.2rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.3rem}.opt>button:first-child{flex:1;min-width:0;text-align:left;border:0;background:none}.opt.on{border-color:var(--ui);background:var(--tint)}
 details>summary{cursor:pointer;padding:.3rem 0}summary small{margin-left:.4rem}
 .pager{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem}.pager .main{margin-left:auto}
@@ -222,6 +222,107 @@ html[data-crown] #logo::before{content:"";position:absolute;left:-.05rem;top:.05
 [data-say]:disabled{opacity:.3;cursor:not-allowed}
 .snd button.hear.approx,button.approx[data-say]{border:2px dashed currentColor;opacity:.75}
 button.approx[data-say]::after{content:'≈';font-weight:700;margin-left:1px}
+/* results page redesign */
+.res{max-width:62rem;--hC:#3b78d8;--hV:#d98a1c;--hX:#7a7a8a;--hS:#c2417a;--hVb:#17743f;--hO:#3b78d8}
+.res .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.res h3{margin:0 0 .6rem;font-size:1.1rem}
+.res .rhero{background:linear-gradient(135deg,var(--tint),var(--sheet) 65%);border:1px solid var(--line);border-radius:20px;padding:1.6rem 1.7rem 1.4rem}
+.res .eyebrow{margin:0;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.res .rhero h1{font-size:3.2rem;color:var(--lang);margin:.1rem 0 .3rem;overflow-wrap:anywhere}
+.res .rsent{display:grid;gap:.7rem;margin:1.2rem 0}
+.res .rs{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.res .rs-main{display:flex;align-items:flex-start;gap:.4rem;justify-content:space-between}
+.res .rs .line{font:400 1.45rem/1.3 var(--serif);color:var(--lang);margin:0}
+.res .rs p.mut{margin:.2rem 0 0;font-size:.95rem}
+.res .rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.4rem,1fr));gap:.7rem;margin:1rem 0}
+.res .rstat{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:.75rem 1rem}
+.res .rstat b{display:block;font:700 2rem/1.1 var(--serif);color:var(--lang)}.res .rstat span{color:var(--mut);font-size:.9rem}
+.res .rjump{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 0}
+.res .rjump button{border-radius:999px;padding:.3rem .9rem;background:var(--tint);border-color:transparent;color:var(--ui);font-weight:600}
+.res .rsec{margin-top:2.6rem;scroll-margin-top:1rem}
+.res .rsec>.rcard,.res .rsec>.rgrid2,.res .rsec>.rgrid3{margin-top:.9rem}
+.res .rhead{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}
+.res .rhead>.link{white-space:nowrap;flex:none}.res .rhead h2{margin:0;font-size:1.7rem;scroll-margin-top:1rem}.res .rsub{margin:.15rem 0 0;color:var(--mut);font-size:.95rem}
+.res .rcard{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:1rem 1.15rem}
+.res .rgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.9rem}
+.res .rgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.7rem}
+.res .rcard.set{display:flex;flex-direction:column;gap:.15rem}.res .rcard.set .sv{font:700 1.2rem/1.25 var(--serif);color:var(--ink);overflow-wrap:anywhere}.res .rcard.set .sv.ex{font-style:italic;color:var(--lang)}
+.res .rcard.set>span{margin-top:auto;padding-top:.3rem;font-size:.9rem}
+.res .legend{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--mut);margin:.8rem 0 0}
+.res .legend i{width:7rem;height:.6rem;border-radius:.3rem;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--ui) 8%,var(--sheet)),color-mix(in srgb,var(--ui) 40%,var(--sheet)))}
+.res .legend .sp{display:none}.res .legend i{order:1}.res .legend span:nth-of-type(1){order:0}.res .legend span:nth-of-type(3){order:2}
+.res .rsec>.rcard{margin-top:.9rem}
+.res .cwrap{overflow-x:auto;border-radius:10px}
+.res .cgrid{min-width:32rem;border-collapse:separate;border-spacing:0}
+.res .cgrid th,.res .cgrid td{border:0;border-bottom:1px solid var(--line);padding:.4rem}
+.res .cgrid thead th{text-align:center;font-size:.8rem;color:var(--mut);width:auto;white-space:nowrap}
+.res .cgrid tbody th{width:9rem;font-size:.9rem;color:var(--ink);vertical-align:middle}
+.res .cgrid tbody th small{display:block;font-weight:400;color:var(--mut);font-size:.74rem;line-height:1.25}
+.res .cgrid td{text-align:center;border-left:1px solid var(--line)}
+.res .cgrid tbody tr:last-child>*{border-bottom:0}
+.res .pcell{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center}
+.res button.pchip[data-say]{width:auto;height:auto;min-width:2.9rem;border-radius:11px;border:1px solid color-mix(in srgb,var(--ui) 30%,var(--line));padding:.25rem .45rem;display:inline-flex;flex-direction:column;align-items:center;gap:0;line-height:1.15;font-size:1rem;color:var(--ink);vertical-align:middle}
+.res .pchip .sym{font-size:1.3rem}.res .pchip small{font-size:.74rem;color:var(--mut)}
+.res button.pchip[data-say]:hover{border-color:var(--ui);background:var(--tint)}
+.res button.pchip.approx[data-say]{border:1px dashed color-mix(in srgb,var(--ui) 55%,var(--line));opacity:1}.res button.pchip.approx[data-say]::after{content:none}
+.res .vq{position:relative;width:100%;max-width:34rem;margin:.3rem auto 0}
+.res .vq svg{position:absolute;inset:0;width:100%;height:100%}
+.res .vq-bg{fill:var(--paper);stroke:var(--line);stroke-width:1.5}.res .vq-gr{stroke:var(--line);stroke-dasharray:3 5}
+.res .vq-lab{fill:var(--mut);font:600 11px var(--sans);letter-spacing:.06em}
+.res button.vdot[data-say]{position:absolute;transform:translate(-50%,-50%);min-width:2.4rem;padding:.1rem .3rem;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.res .vdot .sym{font-size:1.1rem}.res .vdot small{font-size:.66rem}
+.res .vqnote{text-align:center;margin:.4rem 0 0}.res h3+.rsub,.res .rcard .rsub{margin:.9rem 0 .4rem}
+.res .prow{display:flex;align-items:center;gap:.7rem;margin:.55rem 0}
+.res .syl{display:inline-flex;gap:3px;min-width:7.5rem}
+.res .blk{font:700 .85rem/1 var(--sans);font-style:normal;width:1.7rem;height:1.7rem;display:grid;place-items:center;border-radius:7px;color:var(--ink);border:1px solid}
+.res .bC{background:color-mix(in srgb,var(--hC) 22%,var(--sheet));border-color:color-mix(in srgb,var(--hC) 55%,var(--sheet))}
+.res .bV{background:color-mix(in srgb,var(--hV) 28%,var(--sheet));border-color:color-mix(in srgb,var(--hV) 60%,var(--sheet))}
+.res .bX{background:color-mix(in srgb,var(--hX) 20%,var(--sheet));border-color:color-mix(in srgb,var(--hX) 50%,var(--sheet))}
+.res .pbar{flex:1;height:.6rem;border-radius:.3rem;background:var(--rail);overflow:hidden}.res .pbar i{display:block;height:100%;background:var(--ui);border-radius:.3rem}
+.res .prow small{width:2.5rem;text-align:right}
+.res .hist{display:flex;align-items:flex-end;gap:.6rem;height:4.4rem;margin:.4rem 0 .3rem}
+.res .hist>div{display:flex;flex-direction:column;align-items:center;gap:.2rem;flex:1;max-width:3rem;justify-content:flex-end}
+.res .hbar{display:block;width:100%;background:var(--ui);border-radius:6px 6px 2px 2px}
+.res .rmore{margin-top:1rem;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:.3rem 1.1rem}.res .rmore summary{cursor:pointer;padding:.6rem 0;font-weight:600}
+.res .rmore td:last-child{text-align:right;white-space:nowrap}
+.res .pairs{display:flex;flex-wrap:wrap;gap:.45rem}
+.res .pair{display:inline-flex;align-items:center;gap:.4rem;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:.2rem .8rem}
+.res .pair i{font-style:normal;color:var(--mut)}.res .pair .con{font-size:1.2rem}
+.res .order{display:flex;align-items:stretch;gap:.5rem;flex-wrap:wrap}
+.res .ob{flex:1;min-width:7rem;border-radius:14px;padding:.7rem .9rem;border:1px solid;display:flex;flex-direction:column}
+.res .ob b{font:700 2rem/1 var(--serif)}.res .ob span{font-weight:600}.res .ob small{color:var(--mut)}
+.res .arr{align-self:center;font-style:normal;color:var(--mut);font-size:1.3rem}
+.res .oS{--k:var(--hS)}.res .oV{--k:var(--hVb)}.res .oO{--k:var(--hO)}
+.res .ob{background:color-mix(in srgb,var(--k,var(--hX)) 14%,var(--sheet));border-color:color-mix(in srgb,var(--k,var(--hX)) 50%,var(--sheet))}.res .ob b{color:color-mix(in srgb,var(--k,var(--hX)) 80%,var(--ink))}
+.res .oex{font:400 1.6rem/1.5 var(--serif);margin:.9rem 0 0}
+.res .oex .w{padding:.05rem .5rem;border-radius:9px;background:color-mix(in srgb,var(--k,var(--hX)) 16%,var(--sheet));border-bottom:3px solid color-mix(in srgb,var(--k,var(--hX)) 70%,var(--sheet))}
+.res .ends{display:flex;gap:.8rem;flex-wrap:wrap}.res .ends span{display:flex;flex-direction:column;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.4rem 1.3rem;min-width:6.5rem}.res .ends b{font-size:1.8rem;line-height:1.2}
+.res .traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.8rem;margin-top:.9rem}
+.res .trait{display:flex;gap:.8rem;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}.res .trait p{margin:0}
+.res .tn{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--tint);color:var(--ui);font-weight:700;display:grid;place-items:center}
+@media(max-width:52rem){.res .rhero{padding:1.2rem}.res .rhero h1{font-size:2.5rem}}
+
+/* flat, green-only pass */
+.res .rhero{background:var(--sheet)}
+.res .legend{display:flex;align-items:center;gap:.6rem;margin:.8rem 0 0;color:var(--mut);font-size:.9rem}
+.res .fq{display:block;width:100%;min-width:2rem;height:4px;border-radius:2px;background:var(--rail);overflow:hidden;margin-top:3px;flex:none}
+.res .legend .fq{width:4rem;height:6px}
+.res .fq i{display:block;height:100%;background:var(--ui);border-radius:2px}
+.res button.pchip[data-say]{background:var(--sheet)}
+.res .vdot .fq{min-width:1.6rem}
+.res .bC{background:var(--tint);border-color:var(--ui)}
+.res .bV{background:var(--ui);border-color:var(--ui);color:var(--on-ui)}
+.res .bX{background:var(--sheet);border:1px dashed var(--ui)}
+.res .pdesc{margin:-.25rem 0 .2rem;color:var(--mut);font-size:.85rem}
+.res .plegend{margin:.9rem 0 0;padding-top:.7rem;border-top:1px solid var(--line);color:var(--mut)}.res .plegend b{color:var(--ink)}
+.res .ob{background:var(--sheet);border:1px solid var(--ui)}.res .ob b{color:var(--ui)}
+.res .ob.oS{background:var(--tint)}
+.res .ob.oV{background:var(--ui)}.res .ob.oV b,.res .ob.oV span,.res .ob.oV small{color:var(--on-ui)}
+.res .oex .w{background:var(--sheet);border:1px solid var(--ui);border-bottom-width:3px}
+.res .oex .w.oS{background:var(--tint)}.res .oex .w.oV{background:var(--ui);color:var(--on-ui)}
+.res button.pair[data-say]{width:auto;height:auto;border-radius:999px;padding:.2rem .8rem;display:inline-flex;gap:.4rem;font-size:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--line)}
+.res button.pair[data-say]:hover{border-color:var(--ui);background:var(--tint)}
+.res button.pair.approx[data-say]::after{content:none}
 </style>
 <style id="kron-universal-script-css">
 /* Ensure custom script applies everywhere conlang output appears, including Translate output headings */
@@ -1053,7 +1154,7 @@ const fqShow=x=>{const q=fqQ.trim().toLowerCase();return!q||x.startsWith(q)||mat
 document.addEventListener('input',e=>{if(e.target.id!='fqq')return;fqQ=e.target.value;let any=false;
  document.querySelectorAll('.fqg').forEach(g=>{let n=0;g.querySelectorAll('[data-fq]').forEach(r=>{const on=fqShow(r.dataset.fq);r.style.display=on?'':'none';n+=on});g.style.display=n?'':'none';any||=n>0});$('fqnone').style.display=any?'none':''});
 function freqCard(){const l=L(),xs=mine();if(level<1||!xs.length)return'';
- const row=x=>`<div class="row"><button data-say="${x}" aria-label="Hear ${x}">▶</button><b class="sym">${tie(x)}</b><select data-f="${x}" aria-label="How common is ${x}">${optsFor(FREQ,l.snd[x])}</select>${level>=2?`<details data-g="pos:${x}"${openG.has('pos:'+x)?' open':''}><summary>Where in a word</summary><div class="row">${[['s','Start'],['m','Middle'],['e','End']].map(([k,t])=>`<label>${t} <select data-pos="${k}" data-of="${x}">${optsFor(POS,l.pos[x]?.[k]??1)}</select></label>`).join('')}</div></details>`:''}</div>`;
+ const row=x=>`<div class="row"><button data-say="${x}" aria-label="Hear ${x}">▶</button><b class="sym">${tie(x)}</b><input type="number" class="n" min="0.1" max="10" step="0.1" data-f="${x}" value="${+l.snd[x].toFixed(2)}" aria-label="How common is ${x} (0.1 to 10)">${level>=2?`<details data-g="pos:${x}"${openG.has('pos:'+x)?' open':''}><summary>Where in a word</summary><div class="row">${[['s','Start'],['m','Middle'],['e','End']].map(([k,t])=>`<label>${t} <select data-pos="${k}" data-of="${x}">${optsFor(POS,l.pos[x]?.[k]??1)}</select></label>`).join('')}</div></details>`:''}</div>`;
  const rows=TYPES.map(([n,info,list])=>{const g=list.split(' ').filter(x=>xs.includes(x));return g.length?`<div class="group fqg"${g.some(fqShow)?'':' style="display:none"'}><div><h3>${n}</h3><small>${info}</small></div><div>${g.map(x=>`<div data-fq="${x}"${fqShow(x)?'':' style="display:none"'}>${row(x)}</div>`).join('')}</div></div>`:''}).join('');
  return`<h3>How common each sound is</h3>${why('frequency')}${level>=2?why('position'):''}<div class="card"><label>Find a sound <input id="fqq" value="${esc(fqQ)}" placeholder="au, th, loch…" autocomplete="off"></label><p id="fqnone" role="status"${xs.some(fqShow)?' style="display:none"':''}>None of your sounds match.</p></div><div><label>Set all to <select id="freqall"><option value="">choose…</option>${FREQ.map(([t,x])=>`<option value="${x}">${t}</option>`).join('')}</select></label>${rows}</div>`}
 let edit=null,dictMsg='',findTxt='';
@@ -1253,17 +1354,120 @@ sounds:['Sounds',()=>soundsPage()],
 freq:['Frequency',()=>freqPage()],
 spell:['Spelling',()=>spellPage()],
 form:['Word shapes',()=>wordsPage()],
-rules:['Language rules',()=>rulesPage()],
 gram:['Grammar',()=>gramPage()],
 dict:['Word maker',()=>vocabPage()],
 words:['Dictionary',()=>wordsPage2()],
 back:['To English',()=>head('To English','Type words in your language. The English is a rough reading.')+`<textarea id="back" aria-label="Text in your language">${esc(back)}</textarea><div id="backout" aria-live="polite"></div>`],
 rw:['Respell',()=>rsPage()],
-about:['About',()=>head('About Kronglang','What this site is and what each page does.')+`<div class="abt-wrap"><h2>What this site is</h2><p>Kronglang helps you build your own invented language (a conlang) without needing to know linguistics. You choose how it sounds, how words are shaped and how sentences work, and the site builds a dictionary and translates sentences for you.</p><p>Nothing is final. Change any setting and the language updates. Your work saves in this browser, so use Export &amp; save to keep a copy.</p><h2>If you’re new</h2><p>Start on the Start page and pick a template, a sound style, or a real language to borrow from.</p><p>Then work down the left menu, from Sounds to Dictionary. The Detail buttons (Beginner, Intermediate, Advanced) hide or show the harder settings, so stay on Beginner until you want more control.</p><h2>The steps, in order</h2><h3>1. Sounds</h3><p>Which consonants and vowels your language has.</p><p>This is the foundation, because every word is built from these sounds. Start with a template or a real language if you’re unsure. Fewer sounds make a language feel simple and soft, and more sounds make it feel rich and complicated. Changing this page changes every word in your language.</p><h3>2. Frequency</h3><p>How often each sound gets used, so some feel common and others rare.</p><p>Two languages can have the same sounds and still feel different if they use them differently. Raising a sound makes it show up in lots of words, and lowering it makes it a rare, special sound. Beginner has simple presets, and Advanced lets you set where in a word each sound likes to appear.</p><h3>3. Spelling</h3><p>Which letters write each sound.</p><p>Your language is pronounced one way and written another, and this page connects the two. You can pick a style, such as letter pairs or accent marks, and change how any sound is written. Changing spelling never changes how words sound, only how they look.</p><h3>4. Word shapes</h3><p>How long words are and how syllables are built.</p><p>A syllable pattern like CV means a consonant then a vowel, while CVC adds a consonant at the end. Mostly CV gives a flowing, open feel, and heavy patterns feel sharper. You also choose whether words are short or long, which changes the whole character of the language.</p><h3>5. Language rules</h3><p>Which sound combinations are banned or allowed.</p><p>These are the finer limits, like whether two consonants can sit together, which can end a syllable, or which sounds must never meet. Most people can leave these alone. If words feel awkward or too similar, this is where to tighten things up.</p><h3>6. Grammar</h3><p>Word order, plurals, tenses, articles and sentence endings.</p><p>This decides how sentences are put together. You pick whether the verb comes first, middle or last, how plurals and past or future are marked, and what punctuation or ending words statements and questions use. Translate follows these choices.</p><h3>7. Word maker</h3><p>Generates everyday words, names and places.</p><p>Use it to fill your language with vocabulary quickly. You can generate lots of everyday words at once, make random names for people and places, and build new words out of existing ones. The Language converter takes any word and reshapes it to fit your sounds, which is handy for borrowed words. Rhyming helps you find words that match.</p><h3>8. Dictionary</h3><p>Every word you have, in one list.</p><p>Search it in either language, retype a word’s spelling, lock a word so it never changes, or press New word to reroll one. Use the Sort by menu to see words from most common to least common, like the, a and I first. Words you remove can be restored from the list at the bottom.</p><h2>The tools</h2><h3>Translate</h3><p>English sentences into your language.</p><p>Type a short sentence, such as who does what to what, and it is translated using your dictionary and grammar. Words you don’t have yet are marked so you can add them. There is also a random sentence button if you want something to practice on.</p><h3>To English</h3><p>Your language back into rough English.</p><p>Paste or type text in your language and get a rough English reading. It is a guide rather than a perfect translation, and works best with words from your own dictionary.</p><h3>Respell</h3><p>English words, spelled the way your language would write them.</p><p>Type anything and each word is reshaped to use only your language’s sounds and spelling, so a language without an “i” won’t show one. It changes spelling only and doesn’t translate meaning. It’s useful for names, like turning a character’s name into how their people would say it.</p><h3>Pronunciation</h3><p>Hear your language read aloud.</p><p>Paste IPA, the standard sound symbols shown beside every word, and a synthetic voice reads it. You can change the speed, pitch and style. The voices are approximate, so treat them as a rough guide.</p><h3>Export & save</h3><p>Keep and share your language.</p><p>Name your language, add world notes, and keep several languages at once. You can download or copy a language to share it or reopen it later, or make a plain-text summary with a short sample of common words. An unsaved language is replaced when you start a new one, so save before you leave.</p><h2>If you already know conlanging</h2><h3>Phonology and spelling</h3><p>Sounds, Frequency and Spelling.</p><p>The phoneme inventory, how often each is used, and the orthography. Advanced detail adds position weights, so a sound can prefer starting or ending words.</p><h3>Phonotactics</h3><p>Word shapes and Language rules.</p><p>Syllable patterns and weights, onset and coda cluster rules, banned and allowed sequences, vowel runs, and vowel harmony in Advanced detail.</p><h3>Grammar</h3><p>Word order, marking and particles.</p><p>Word order, adjective and possessor position, adpositions, plural and tense marking, and sentence-ending particles.</p><h3>Lexicon</h3><p>Word maker and Dictionary.</p><p>Compounds, build-from-parts recipes, word families, rerolling and locking words, and sorting by how common a word is.</p><h3>Sharing</h3><p>Exports include every setting.</p><p>A saved file holds all of your rules and words, so a language can be shared and reopened exactly as you left it.</p><h2>Good to know</h2><ul class="abt-ul"><li>Words are made randomly from your rules. Press New word to reroll one, or Lock to keep it.</li><li>Typing your own spelling in the Dictionary keeps the sound but changes how it is written.</li><li>Voices are synthetic and approximate.</li></ul></div>`],
+res:['Results',()=>resPage()],
+about:['About',()=>head('About Kronglang','What this site is and what each page does.')+`<div class="abt-wrap"><h2>What this site is</h2><p>Kronglang helps you build your own invented language (a conlang) without needing to know linguistics. You choose how it sounds, how words are shaped and how sentences work, and the site builds a dictionary and translates sentences for you.</p><p>Nothing is final. Change any setting and the language updates. Your work saves in this browser, so use Export &amp; save to keep a copy.</p><h2>If you’re new</h2><p>Start on the Start page and pick a template, a sound style, or a real language to borrow from.</p><p>Then work down the left menu, from Sounds to Dictionary. The Detail buttons (Beginner, Intermediate, Advanced) hide or show the harder settings, so stay on Beginner until you want more control.</p><h2>The steps, in order</h2><h3>1. Sounds</h3><p>Which consonants and vowels your language has.</p><p>This is the foundation, because every word is built from these sounds. Start with a template or a real language if you’re unsure. Fewer sounds make a language feel simple and soft, and more sounds make it feel rich and complicated. Changing this page changes every word in your language.</p><h3>2. Frequency</h3><p>How often each sound gets used, so some feel common and others rare.</p><p>Two languages can have the same sounds and still feel different if they use them differently. Raising a sound makes it show up in lots of words, and lowering it makes it a rare, special sound. Beginner has simple presets, and Advanced lets you set where in a word each sound likes to appear.</p><h3>3. Spelling</h3><p>Which letters write each sound.</p><p>Your language is pronounced one way and written another, and this page connects the two. You can pick a style, such as letter pairs or accent marks, and change how any sound is written. Changing spelling never changes how words sound, only how they look.</p><h3>4. Word shapes and rules</h3><p>How long words are, how syllables are built, and how it sounds when spoken.</p><p>A syllable pattern like CV means a consonant then a vowel, while CVC adds a consonant at the end. Mostly CV gives a flowing, open feel, and heavy patterns feel sharper. You also choose whether words are short or long, which changes the whole character of the language. Further down are the finer limits (which sounds can sit together or end a syllable) and sound changes for how words are really pronounced.</p><h3>5. Grammar</h3><p>Word order, plurals, tenses, articles and sentence endings.</p><p>This decides how sentences are put together. You pick whether the verb comes first, middle or last, how plurals and past or future are marked, and what punctuation or ending words statements and questions use. Translate follows these choices.</p><h3>6. Word maker</h3><p>Generates everyday words, names and places.</p><p>Use it to fill your language with vocabulary quickly. You can generate lots of everyday words at once, make random names for people and places, and build new words out of existing ones. The Language converter takes any word and reshapes it to fit your sounds, which is handy for borrowed words. Rhyming helps you find words that match.</p><h3>7. Dictionary</h3><p>Every word you have, in one list.</p><p>Search it in either language, retype a word’s spelling, lock a word so it never changes, or press New word to reroll one. Use the Sort by menu to see words from most common to least common, like the, a and I first. Words you remove can be restored from the list at the bottom.</p><h2>The tools</h2><h3>Translate</h3><p>English sentences into your language.</p><p>Type a short sentence, such as who does what to what, and it is translated using your dictionary and grammar. Words you don’t have yet are marked so you can add them. There is also a random sentence button if you want something to practice on.</p><h3>To English</h3><p>Your language back into rough English.</p><p>Paste or type text in your language and get a rough English reading. It is a guide rather than a perfect translation, and works best with words from your own dictionary.</p><h3>Respell</h3><p>English words, spelled the way your language would write them.</p><p>Type anything and each word is reshaped to use only your language’s sounds and spelling, so a language without an “i” won’t show one. It changes spelling only and doesn’t translate meaning. It’s useful for names, like turning a character’s name into how their people would say it.</p><h3>Pronunciation</h3><p>Hear your language read aloud.</p><p>Paste IPA, the standard sound symbols shown beside every word, and a synthetic voice reads it. You can change the speed, pitch and style. The voices are approximate, so treat them as a rough guide.</p><h3>Export & save</h3><p>Keep and share your language.</p><p>Name your language, add world notes, and keep several languages at once. You can download or copy a language to share it or reopen it later, or make a plain-text summary with a short sample of common words. An unsaved language is replaced when you start a new one, so save before you leave.</p><h2>If you already know conlanging</h2><h3>Phonology and spelling</h3><p>Sounds, Frequency and Spelling.</p><p>The phoneme inventory, how often each is used, and the orthography. Advanced detail adds position weights, so a sound can prefer starting or ending words.</p><h3>Phonotactics</h3><p>Word shapes.</p><p>Syllable patterns and weights, onset and coda cluster rules, banned and allowed sequences, vowel runs, and vowel harmony in Advanced detail.</p><h3>Grammar</h3><p>Word order, marking and particles.</p><p>Word order, adjective and possessor position, adpositions, plural and tense marking, and sentence-ending particles.</p><h3>Lexicon</h3><p>Word maker and Dictionary.</p><p>Compounds, build-from-parts recipes, word families, rerolling and locking words, and sorting by how common a word is.</p><h3>Sharing</h3><p>Exports include every setting.</p><p>A saved file holds all of your rules and words, so a language can be shared and reopened exactly as you left it.</p><h2>Good to know</h2><ul class="abt-ul"><li>Words are made randomly from your rules. Press New word to reroll one, or Lock to keep it.</li><li>Typing your own spelling in the Dictionary keeps the sound but changes how it is written.</li><li>Voices are synthetic and approximate.</li></ul></div>`],
 tr:['Translate',()=>head('Translate','Use short sentences: who, does what, to what. Words missing from your dictionary are marked so you can add them.')+`<div class="card"><b>Random sentence</b><p>Pick a length and get a new English sentence to translate.</p><div class="row lenrow">${[['short','Short','5–8 words'],['medium','Medium','10–20 words'],['long','Long','25 or more words']].map(([v,n,e])=>`<button data-slen="${v}" class="${slen==v?'on':''}" aria-pressed="${slen==v}"><b>${n}</b><br><small>${e}</small></button>`).join('')}</div><div class="row"><button class="main" data-do="gens">New ${slen} sentence</button></div></div><textarea id="src">${esc(src)}</textarea><div class="row"><small>End with:</small><button data-end=".">. statement</button><button data-end="?">? question</button><button data-end="!">! exclamation</button><button data-tab="gram">Change ending marks</button></div><div id="out" aria-live="polite"></div>`],
 ipa:['Pronunciation',()=>head('Pronunciation (IPA reader)','Paste IPA to hear it. Voices are synthetic and approximate; the default is eSpeak NG.')+`<textarea id="paste" placeholder="ˈta.ki mo">${esc(pasteTxt)}</textarea><div class="row"><button class="main" data-do="read">▶ Read aloud</button></div>`
  +presetBox('One click sets speed, pitch and style.',[['Voice style',VOICESETS.map(p=>pbtn('voice',p.id,p.name,p.desc,VCFG.speed==p.speed&&VCFG.pitch==p.pitch&&VCFG.variant==p.variant))]])+settingsHead('Adjust the voice by hand.')+voiceCard()],
 ex:['Export & save',()=>head('Export & save','Saving or exporting a language keeps it in your list. An unsaved language is replaced when you start a new one.')+`<section class="card" aria-label="Name and notes"><b>Name your language</b><p><label>Name <input class="wide" id="name" value="${esc(L().name)}"></label></p><label for="notes">World notes</label><textarea id="notes">${esc(L().notes)}</textarea></section><div class="row">${L().saved?'':'<button class="main" data-do="savelang">Save language</button>'}<button data-do="one">Download this language</button><button data-do="all">Download all</button><button data-do="copy">Copy JSON</button></div>${savedList()}<h2>Plain text</h2><p>A readable list of your settings and words, or a short sample with the basics and 200 common words. The sample adds any missing words to your dictionary.</p><div class="row"><button data-do="gentext">Generate text</button><button data-do="gensample">Generate sample (200 words)</button>${txtOut?'<button data-do="copytext">Copy text</button><button data-do="savetext">Download .txt</button>':''}</div>${txtOut?`<textarea id="txtout" readonly rows="16" aria-label="Plain text export">${esc(txtOut)}</textarea>`:''}<h2>Import file</h2><p><small>JSON files are grouped into language, phonology, phonotactics, orthography, grammar, vocabulary, examples and generationSettings. Files from older versions still open, and are saved in the new layout next time you export.</small></p><input type="file" id="imp" accept=".json"><h2>Delete</h2><p class="mut">Removes the language that is open now.</p><div class="row"><button data-do="del">Delete this language</button></div>`]};
+
+/* ───────── results: your whole language and every choice, on one page ───────── */
+function resData(){const l=L(),m=spellMap(l),inv=Object.keys(l.snd),by=f=>inv.filter(f).sort((a,b)=>l.snd[b]-l.snd[a]);
+ const cur=k=>{const o=SETTINGS[k]?.[1];return o?(Object.entries(o).find(e=>e[1]==l[k])||['Custom'])[0]:String(l[k])};
+ const set=k=>[SETTINGS[k][0],cur(k),PAGEOF(k),idle(k)?'no effect right now':''];
+ const lst=(k,t)=>String(l[k]||'').trim()?[t,String(l[k]).trim().split(/[\s,]+/).join('  '),'form','']:null;
+ const cons=by(x=>!isV(x)),vows=by(isV),n=Object.keys(l.words).length;
+ const sec=[];
+ sec.push({t:'Sounds',tab:'sounds',rows:[['Consonants ('+cons.length+')',cons.map(x=>tie(x)+' → '+m[x]).join(',  '),'sounds',''],['Vowels ('+vows.length+')',vows.map(x=>tie(x)+' → '+m[x]).join(',  '),'sounds','']],
+  html:[['Consonants',cons],['Vowels',vows]].map(([h,a])=>`<h3>${h} <small class="mut">sound · spelling · how common (0–10)</small></h3><div class="resgrid">${a.map(x=>`<div><b class="sym">${esc(tie(x))}</b><span class="con">${esc(m[x])}</span><span class="fbar" style="width:${Math.min(6,l.snd[x]*.6).toFixed(2)}rem" aria-hidden="true"></span><small>${+l.snd[x].toFixed(1)}</small></div>`).join('')}</div>`).join('')+`<p>${T_('sounds','Change sounds')} · ${T_('freq','Change how common')}</p>`});
+ sec.push({t:'Word shapes',tab:'form',rows:[['Syllable patterns',l.patterns.map(p=>p[0]+' ×'+p[1]).join(',  '),'form',''],['Word lengths (syllables, weight)',l.len.map((w,i)=>(i+1)+': '+w).join(',  '),'form',''],set('stress'),set('tone'),set('coda'),lst('codaList','Syllable endings you listed')].filter(Boolean)});
+ sec.push({t:'Sound rules',tab:'form',rows:['maxo','maxc','meet','vrun','hiatus','assim','voice','double','run','harmony','onset','codaCl'].map(set).concat([lst('allow','Extra start clusters'),lst('banOnset','Never at the start'),lst('allowCoda','Extra end clusters'),lst('banCoda','Never at the end'),lst('ban','Combinations never allowed'),lst('vpairs','Allowed vowel pairs')].filter(Boolean),[['Sound changes',(l.changes||[]).length?(l.changes.length+' set'):'none','form',''],['Pronunciation variants',(l.allo||[]).length?(l.allo.length+' set'):'none','form','']])});
+ sec.push({t:'Spelling',tab:'spell',rows:[set('sty'),['Own spellings',Object.keys(l.sp||{}).length?Object.keys(l.sp).length+' sounds changed':'starting spelling','spell',''],['Spelling rules',l.orth||'none','spell','']]});
+ sec.push({t:'Grammar',tab:'gram',rows:['order','adj','own','adp','plural','tense','obj','be','art','neg','pron'].map(set).concat([['Sentence endings','statement “'+l.endS+'”,  question “'+l.endQ+'”'+(l.partQ=='yes'?' + a word':'')+',  exclamation “'+l.endX+'”','gram','']])});
+ sec.push({t:'Vocabulary',tab:'words',rows:[['Words in your dictionary',String(n),'words',''],set('comp')]});
+ return sec}
+const T_=(k,t)=>`<button class="link" data-tab="${k}">${t}</button>`;
+function resText(){const l=L();return l.name+'\n'+'='.repeat(l.name.length)+'\n\n'+resData().map(s=>s.t.toUpperCase()+'\n'+s.rows.map(r=>'- '+r[0]+': '+r[1]+(r[3]?' ('+r[3]+')':'')).join('\n')).join('\n\n')+'\n'}
+const RPLACE=[['lips','Lips'],['tip','Tongue tip'],['mid','Tongue middle'],['back','Back of mouth'],['throat','Throat'],['click','Clicks']];
+const RMANNER=[['nas','Nasal','hum through the nose'],['stop','Stop','air blocked, then released'],['aff','Affricate','a stop that hisses'],['fri','Fricative','air hisses through'],['liq','Glide / liquid','smooth, flowing']];
+const placeOf=x=>{const s=untie(x);
+ if(/^[ǀǃǁ]/.test(s))return'click';
+ if(/^(kp|gb|pf)/.test(s))return'lips';
+ if(/^(tʃ|dʒ|tɕ|dʑ|t͈ɕ|ʈ|ɖ|cç|ɟ|c)/.test(s))return'mid';
+ if(/^kx/.test(s))return'back';
+ const ch=s[0];
+ if('pbmɸβfvwɱʋʙɓʍ'.includes(ch))return'lips';
+ if('tdnszθðlrɾɬɮɗɹ'.includes(ch))return'tip';
+ if('ʃʒjɲçʝɕʑʂʐɳɭɻʎɧɥ'.includes(ch))return'mid';
+ if('kgŋxɣqɢɴχʁɰʟ'.includes(ch))return'back';
+ if('ʔhɦħʕʜʢʡ'.includes(ch))return'throat';
+ return'tip'};
+const mannerOf=x=>NAS.includes(x)?'nas':AFFR.includes(x)?'aff':FRIC.includes(x)?'fri':(LIQ.includes(x)||FLOW.includes(x)||GLD.includes(x))?'liq':'stop';
+/* [height 0 (high) to 1 (low), backness 0 (front) to 1 (back)] */
+const VPOS={i:[0,0],y:[0,0],'ɨ':[0,.5],'ʉ':[0,.5],'ɯ':[0,1],u:[0,1],'ɪ':[.17,.14],'ʏ':[.17,.14],'ʊ':[.17,.86],e:[.33,0],'ø':[.33,0],'ɘ':[.33,.5],'ɵ':[.33,.5],'ɤ':[.33,1],o:[.33,1],'ə':[.5,.5],'ɛ':[.67,0],'œ':[.67,0],'ɜ':[.67,.5],'ɞ':[.67,.5],'ʌ':[.67,1],'ɔ':[.67,1],'æ':[.83,.05],'ɐ':[.83,.5],a:[1,.12],'ɶ':[1,0],'ɑ':[1,1],'ɒ':[1,1]};
+const vbase=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ː/g,'');
+const rpct=(l,x)=>Math.round(8+Math.min(10,l.snd[x]||0)/10*32);
+const rshade=p=>'',rfq=(l,x)=>`<span class="fq" aria-hidden="true"><i style="width:${Math.max(6,Math.min(10,l.snd[x]||0)*10)}%"></i></span>`;
+const rctx=()=>{const l=L(),cur=k=>{const o=SETTINGS[k]?.[1];return o?(Object.entries(o).find(e=>e[1]==l[k])||['Custom'])[0]:String(l[k])};return{l,cur}};
+function resChips(l,m,list){return list.map(x=>`<button class="hear pchip" data-say="${esc(x)}" style="${rshade(rpct(l,x))}" title="Used ${+(l.snd[x]||0).toFixed(1)} out of 10" aria-label="Hear ${esc(tie(x))}"><b class="sym">${esc(tie(x))}</b><small>${esc(m[x])}</small>${rfq(l,x)}</button>`).join('')}
+function resConsChart(l,m,cons){
+ const cell={};for(const x of cons)(cell[mannerOf(x)+'|'+placeOf(x)]??=[]).push(x);
+ const cols=RPLACE.filter(([p])=>cons.some(x=>placeOf(x)==p)),rows=RMANNER.filter(([r])=>cons.some(x=>mannerOf(x)==r));
+ if(!cons.length)return'<p class="mut">No consonants yet.</p>';
+ return`<div class="cwrap"><table class="cgrid"><thead><tr><th><span class="sr">Manner</span></th>${cols.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${rows.map(([r,n,h])=>`<tr><th scope="row">${n}<small>${h}</small></th>${cols.map(([p])=>{const a=(cell[r+'|'+p]||[]).sort((a,b)=>(VOICED.includes(a)-VOICED.includes(b))||l.snd[b]-l.snd[a]);return`<td>${a.length?`<div class="pcell">${resChips(l,m,a)}</div>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+function resVowelChart(l,m,vows){
+ if(!vows.length)return'<p class="mut">No vowels yet.</p>';
+ const W=440,H=270,top=52,bot=232,left=h=>80+h*100,right=420;
+ const pts=[],other=[],dip=[],seen={};
+ for(const x of vows){const b=vbase(x);if([...b].length>1&&![...b].every(c=>VPOS[c])){dip.push(x);continue}if([...b].length>1){dip.push(x);continue}
+  const p=VPOS[b];if(!p){other.push(x);continue}const k=p.join('|');(seen[k]??=[]).push(x)}
+ for(const[k,a]of Object.entries(seen)){const[h,bk]=k.split('|').map(Number);a.sort((p,q)=>l.snd[q]-l.snd[p]);a.forEach((x,i)=>{const off=(i-(a.length-1)/2)*38;const px=left(h)+bk*(right-left(h))+off,py=top+h*(bot-top);pts.push([x,px,py])})}
+ const poly=`${left(0)},${top} ${right},${top} ${right},${bot} ${left(1)},${bot}`;
+ const ys=[.33,.67].map(h=>top+h*(bot-top));
+ return`<div class="vq" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><polygon class="vq-bg" points="${poly}"/>${ys.map((y,i)=>`<line class="vq-gr" x1="${left(i?.67:.33)}" y1="${y}" x2="${right}" y2="${y}"/>`).join('')}<line class="vq-gr" x1="${(left(0)+right)/2}" y1="${top}" x2="${(left(1)+right)/2}" y2="${bot}"/><text class="vq-lab" x="${left(0)}" y="20">FRONT</text><text class="vq-lab" x="${right}" y="20" text-anchor="end">BACK</text><text class="vq-lab" x="4" y="${top+4}">HIGH</text><text class="vq-lab" x="4" y="${bot+4}">LOW</text></svg>${pts.map(([x,px,py])=>`<button class="hear pchip vdot" data-say="${esc(x)}" style="left:${(px/W*100).toFixed(2)}%;top:${(py/H*100).toFixed(2)}%;${rshade(rpct(l,x))}" title="Used ${+(l.snd[x]||0).toFixed(1)} out of 10" aria-label="Hear ${esc(tie(x))}"><b class="sym">${esc(tie(x))}</b><small>${esc(m[x])}</small>${rfq(l,x)}</button>`).join('')}</div>
+ <p class="mut vqnote"><small>Where your tongue sits: higher in the chart means higher in your mouth, and left means further forward.</small></p>${dip.length?`<p class="rsub">Gliding vowels (two sounds in one)</p><div class="pcell">${resChips(l,m,dip)}</div>`:''}${other.length?`<p class="rsub">Other vowels</p><div class="pcell">${resChips(l,m,other)}</div>`:''}`}
+const RL={C:['consonant','any consonant'],V:['vowel','any vowel'],N:['nasal','m, n, ng'],L:['liquid','l, r'],G:['glide','w, y'],F:['fricative','f, s, sh'],P:['stop','p, t, k'],S:['s-type sound','s, sh'],R:['flowing sound','l, r, w, y']};
+function resPatternBlocks(p){return`<span class="syl" aria-label="${esc(p)}">${[...p].map(c=>`<i class="blk ${c=='C'?'bC':c=='V'?'bV':'bX'}" title="${esc((RL[c]||[c])[0])}">${esc(c)}</i>`).join('')}</span>`}
+function resPage(){const{l,cur}=rctx(),ex=[0,1,2].map(i=>translate(SENT[i])[0]),m=spellMap(l),inv=Object.keys(l.snd),by=f=>inv.filter(f).sort((a,b)=>l.snd[b]-l.snd[a]),cons=by(x=>!isV(x)),vows=by(isV),n=Object.keys(l.words).length,sec=resData();
+ const idleOf=k=>idle(k)?` <small class="mut">(no effect right now)</small>`:'';
+ const card=k=>`<div class="rcard set"><small class="mut">${esc(SETTINGS[k][0])}</small><b class="sv">${esc(cur(k))}</b>${idleOf(k)}<span>${T_(PAGEOF(k),'Change')}</span></div>`;
+ const pats=l.patterns||[],ptot=pats.reduce((a,p)=>a+(+p[1]||0),0)||1,lens=l.len||[],lmax=Math.max(1,...lens.map(Number)),topLen=lens.length?lens.indexOf(Math.max(...lens.map(Number)))+1:0;
+ const diff=Object.keys(m).filter(x=>l.snd[x]&&m[x]!==x&&m[x]!==tie(x)).sort((a,b)=>l.snd[b]-l.snd[a]);
+ const code=String(l.order||''),CN={S:['Subject','who does it'],V:['Verb','the action'],O:['Object','what it happens to']},ordTxt=cur('order').split(' ');
+ const rules=sec.find(s=>s.t=='Sound rules'),spell=sec.find(s=>s.t=='Spelling');
+ const sh=(id,t,sub,tab,lab)=>`<div class="rhead"><div><h2 id="${id}">${t}</h2>${sub?`<p class="rsub">${sub}</p>`:''}</div>${T_(tab,lab||'Change')}</div>`;
+ return`<div class="res">
+<section class="rhero"><p class="eyebrow">Results</p><h1>${esc(l.name)}</h1>${l.notes?`<p class="mut">${esc(l.notes)}</p>`:''}
+<div class="rsent">${ex.map((r,i)=>`<div class="rs"><div class="rs-main"><p class="line">${esc(line(r))}</p>${hear(said(r),'sentence')}</div><span class="ipa">/${esc(said(r))}/</span><p class="mut">${esc(SENT[i])}</p></div>`).join('')}</div>
+<div class="row"><button class="main" data-rescopy>Copy as text</button><button data-tab="ex">Rename or save</button></div></section>
+<div class="rstats"><div class="rstat"><b>${cons.length}</b><span>consonants</span></div><div class="rstat"><b>${vows.length}</b><span>vowels</span></div><div class="rstat"><b>${n}</b><span>words</span></div><div class="rstat"><b>${esc(code||'–')}</b><span>sentence order</span></div>${topLen?`<div class="rstat"><b>${topLen}</b><span>syllable${topLen>1?'s':''} in a typical word</span></div>`:''}</div>
+<div class="rjump" role="group" aria-label="Jump to a section"><button data-resjump="res-sounds">Sounds</button><button data-resjump="res-shapes">Word shapes</button><button data-resjump="res-spell">Spelling</button><button data-resjump="res-gram">Grammar</button><button data-resjump="res-why">Why it sounds like this</button></div>
+
+<section class="rsec">${sh('res-sounds','Sounds','Tap any sound to hear it. The big symbol is the sound, and the small letters under it show how it is spelled. <b>Want it to sound different?</b> Add or remove sounds on the Sounds page, or make some common or rare on the Frequency page. Few sounds feel soft and simple; many feel rich.','sounds','Change sounds')}
+<p class="legend"><span class="fq"><i style="width:70%"></i></span> The bar under each sound shows how often it is used. A full bar means it shows up in lots of words.</p>
+<div class="rcard"><h3>Consonants <small class="mut">${cons.length}</small></h3>${resConsChart(l,m,cons)}</div>
+<div class="rcard"><h3>Vowels <small class="mut">${vows.length}</small></h3>${resVowelChart(l,m,vows)}</div>
+<p>${T_('freq','Change how common each sound is')}</p></section>
+
+<section class="rsec">${sh('res-shapes','Word shapes','Every word is built from syllables, and each syllable follows one of these patterns. A pattern like CVN reads as consonant + vowel + nasal. <b>Want it to sound different?</b> Mostly CV patterns sound smooth and open; patterns with extra consonants (CVC, CCVC) sound sharper and heavier. Longer words feel more complex.','form')}
+<div class="rgrid2"><div class="rcard"><h3>Syllable patterns</h3>${pats.length?pats.map(p=>`<div class="prow">${resPatternBlocks(p[0])}<span class="pbar"><i style="width:${(100*p[1]/ptot).toFixed(1)}%"></i></span><small class="mut">${Math.round(100*p[1]/ptot)}%</small></div><p class="pdesc">${[...p[0]].map(c=>(RL[c]||[c])[0]).join(' + ')}</p>`).join('')+`<p class="plegend"><small>${[...new Set(pats.flatMap(p=>[...p[0]]))].map(c=>`<b>${esc(c)}</b> ${esc((RL[c]||['','a group of sounds'])[0]||'a group of sounds')}${RL[c]&&c!='C'&&c!='V'?' ('+RL[c][1]+')':''}`).join(' · ')}</small></p>`:'<p class="mut">None set.</p>'}</div>
+<div class="rcard"><h3>How long are words?</h3><div class="hist" role="img" aria-label="Chance of a word having 1 to ${lens.length} syllables">${lens.map((w,i)=>`<div><span class="hbar" style="height:${Math.max(4,48*w/lmax).toFixed(0)}px"></span><small>${i+1}</small></div>`).join('')}</div><p class="mut"><small>Syllables per word. Taller means more common.</small></p></div></div>
+<div class="rgrid3">${['stress','tone','coda'].map(card).join('')}</div>
+${rules?`<details class="rmore"><summary>All sound rules (${rules.rows.length})</summary><table><tbody>${rules.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}${r[3]?` <small class="mut">(${r[3]})</small>`:''}</td><td>${T_(r[2],'Change')}</td></tr>`).join('')}</tbody></table></details>`:''}</section>
+
+<section class="rsec">${sh('res-spell','Spelling','How each sound is written down. Tap a sound to hear it. <b>Don’t like how it looks?</b> Change the spelling style or any single letter. This never changes how words sound, only how they look.','spell')}
+<div class="rgrid3">${card('sty')}<div class="rcard set"><small class="mut">Own spellings</small><b class="sv">${Object.keys(l.sp||{}).length?Object.keys(l.sp).length+' changed':'none'}</b></div><div class="rcard set"><small class="mut">Spelling rules</small><b class="sv">${esc(l.orth||'none')}</b></div></div>
+${diff.length?`<div class="rcard"><h3>Sound → letters</h3><div class="pairs">${diff.map(x=>`<button class="hear pair" data-say="${esc(x)}" aria-label="Hear ${esc(tie(x))}"><span class="ipa">/${esc(tie(x))}/</span><i>→</i><b class="con">${esc(m[x])}</b></button>`).join('')}</div><p class="mut"><small>Sounds written exactly as they look in IPA are left out.</small></p></div>`:'<p class="mut">Every sound is written as its IPA symbol.</p>'}</section>
+
+<section class="rsec">${sh('res-gram','Grammar','How words come together in a sentence. <b>Want it to feel different?</b> Change any card here, and every sentence and word in your language updates.','gram')}
+<div class="rcard"><h3>Sentence order</h3><div class="order">${[...code].map((c,i)=>`<div class="ob o${c}"><b>${c}</b><span>${(CN[c]||[c])[0]}</span><small>${(CN[c]||['',''])[1]}</small></div>${i<code.length-1?'<i class="arr" aria-hidden="true">→</i>':''}`).join('')}</div>
+<p class="oex">${ordTxt.map((w,i)=>`<span class="w o${code[i]||''}">${esc(w)}</span>`).join(' ')}</p></div>
+<div class="rgrid3">${['adj','own','adp'].map(k=>`<div class="rcard set"><small class="mut">${esc(SETTINGS[k][0])}</small><b class="sv ex">${esc(cur(k))}</b>${idleOf(k)}<span>${T_('gram','Change')}</span></div>`).join('')}</div>
+<div class="rgrid3">${['plural','tense','art','neg','pron','obj','be'].map(card).join('')}</div>
+<div class="rcard"><h3>Sentence endings</h3><div class="ends"><span><b class="con">${esc(l.endS)||'·'}</b><small>statement</small></span><span><b class="con">${esc(l.endQ)||'·'}</b><small>question${l.partQ=='yes'?' + a word':''}</small></span><span><b class="con">${esc(l.endX)||'·'}</b><small>exclamation</small></span></div></div></section>
+
+<section class="rsec">${sh('res-vocab','Vocabulary','','words','Open dictionary')}
+<div class="rgrid3"><div class="rcard set"><small class="mut">Words in your dictionary</small><b class="sv">${n}</b></div>${card('comp')}</div></section>
+
+<section class="rsec"><div class="rhead"><div><h2 id="res-why">Why does it sound like this?</h2><p class="rsub">The biggest reasons, in plain words. If something here is not what you wanted, use the Change link in the matching section above.</p></div></div>
+<div class="traits">${traits(l).map((t,i)=>`<div class="trait"><span class="tn">${i+1}</span><p>${esc(t)}</p></div>`).join('')}</div></section></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-resjump]');if(!b)return;document.getElementById(b.dataset.resjump)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rescopy]');if(!b)return;const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy as text'},1500)};try{navigator.clipboard.writeText(resText()).then(done,()=>{})}catch(x){}});
 const PAGEOF=k=>k in SHAPE?'gram':['inventory','frequency','position'].includes(k)?(k=='inventory'?'sounds':'freq'):k=='sty'?'spell':k=='comp'?'words':'form';
 
 /* ───────── Beginner / Intermediate / Advanced: nothing is removed, advanced settings are only hidden ───────── */
@@ -1274,7 +1478,7 @@ const moreNote=items=>{const h=items.filter(a=>a[0]>level).map(a=>a[1]);return h
 const NEED={frequency:1,patterns:1,len:1,coda:1,tone:1,position:2,onset:2,allow:2,banOnset:2,codaCl:2,allowCoda:2,banCoda:2,combos:2,double:2,voice:2,assim:2,hiatus:1,vrun:1,maxo:1,maxc:1,meet:1,run:2,harmony:2};
 
 /* ───────── guide and "what changed" banner ───────── */
-const WORK=['sounds','freq','spell','form','rules','gram','dict','words'],TOOLS=['tr','rw','back','ipa','ex','about'],STEPL=['Sounds','Frequency','Spelling','Word structure','Language rules','Grammar','Vocabulary','Dictionary'];
+const WORK=['sounds','freq','spell','form','gram','dict','words','res'],TOOLS=['tr','rw','back','ipa','ex','about'],STEPL=['Sounds','Frequency','Spelling','Word structure','Grammar','Vocabulary','Dictionary','Results'];
 const stepper=wi=>guideOn?`<div class="steps" role="group" aria-label="Suggested order"><small>Suggested order:</small>${WORK.map((k,j)=>`${j?'<i>›</i>':''}<button data-tab="${k}" class="${j==wi?'on':j<wi?'done':''}"${j==wi?' aria-current="step"':''}>${j<wi?'✓ ':(j+1)+' '}${STEPL[j]}</button>`).join('')}<button class="link" data-do="guide">Hide guide</button></div>`:`<div class="steps"><button class="link" data-do="guide">Show guide</button></div>`;
 const flashBar=()=>{if(!flash)return'';const t=x=>String(x).split(' /')[0],ex=flash.ex.slice(0,3).map(([k,a,b])=>`${esc(k)}: <s class="con">${esc(t(a))}</s> → <b class="con">${esc(t(b))}</b>`).join(' · ');
  return`<div class="flash" role="status"><div class="row" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><span><b>You changed: ${esc(flash.what)}.</b> <small>${flash.n?`${flash.n} of ${flash.total} dictionary words changed${ex?', for example '+ex:'.'}`:(Object.values(SHAPE).some(x=>x[0].toLowerCase()==flash.what)||flash.what.startsWith('grammar preset')?'Your words stay the same. Sentences are built differently now; see the examples below.':'No dictionary words changed. This only affects words made from now on, or how words are written.')}</small></span><span style="display:flex;gap:.4rem;flex:none">${flash.undo?'<button data-do="undo">Undo</button>':''}<button data-do="dismiss" aria-label="Dismiss this message">✕</button></span></div></div>`};
@@ -1312,7 +1516,7 @@ const RPRE=()=>({cockney:['Full rough speech',[...CASUAL,...COCKNEY]],casual:['C
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rpre]');if(!b)return;const k=b.dataset.rpre;change('sound change preset',l=>{if(k=='clear'){l.changes=[];l.allo=[];l.xlink=[]}else{const c=l.changes||[];l.changes=[...c,...RPRE()[k][1].filter(r=>!c.some(x=>x.join()==r.join()))]}},'');show()});
 const RDESC={'cockney': 'Glottal t, th-fronting, r-loss and more', 'casual': 'Everyday relaxed speech', 'glottal': 't becomes ʔ', 'thf': 'th → f, dh → v', 'lw': 'l at the end of a syllable → w', 'hd': 'Drop h at the start of words', 'nr': 'car → caa', 'yod': 'tune → chune', 'vs': 'Price, face, mouth and goat vowels shift'};
 const rulePresets=()=>presetBox('One click adds a set of sound changes. Remove any you don’t want below.',[['Add sound changes',Object.entries(RPRE()).map(([k,[n]])=>`<button data-rpre="${k}"><b>${n}</b><small>${RDESC[k]||''}</small></button>`)],['Start over',['<button data-rpre="clear"><b>Clear all rules</b><small>Removes every sound change, allophone and cross-word rule</small></button>']]]);
-function rulesPage(){return head('Language rules','How your language really sounds when spoken: sound changes, pronunciation, and how words blend together.')+rulePresets()+changeCard()+ruleCard('lk')+tryCard()}
+const spokenCards=()=>'<h2>How it sounds when spoken</h2><p class="lede">Sound changes, pronunciation, and how words blend together.</p>'+rulePresets()+changeCard()+ruleCard('lk')+tryCard();
 function wordsBase(){const l=L(),sn=sylNow(l),ln=lenNow(l);
  let h=head('Word shapes','How sounds join into words. Changes rebuild every word you haven’t locked or retyped.')+levelBar()+warnings()+demo('len')
  +presetBox('Start with a whole shape, or change just syllables or length.',[
@@ -1324,7 +1528,7 @@ function wordsBase(){const l=L(),sn=sylNow(l),ln=lenNow(l);
  if(level>=1)h+='<h3>Limits on sound combinations</h3>'+chips('maxo',FORM.maxo)+chips('maxc',FORM.maxc)+chips('meet',FORM.meet)+chips('vrun',FORM.vrun)+chips('hiatus',FORM.hiatus,vpExtra());
  if(level>=2)h+='<h3>How syllables connect</h3>'+['assim','voice','double','run','harmony'].map(k=>chips(k,FORM[k])).join('');
  if(level>=2)h+=section('f:clusters','Clusters and forbidden combinations',['onset','allow','banOnset','codaCl','allowCoda','banCoda','ban','combos'],`<h4>Start of a syllable</h4>${chips('onset',CLUSTER.onset)}${field('allow','Extra start clusters','e.g. kn ps')}${field('banOnset','Never at the start','e.g. tl dl')}<h4>End of a syllable</h4>${chips('codaCl',CLUSTER.codaCl)}${field('allowCoda','Extra end clusters','e.g. ks')}${field('banCoda','Never at the end','e.g. mp')}<h4>Anywhere in a word</h4>${field('ban','Sounds that can’t touch','e.g. #tl nk k# VV')}`)+section('f:groups','Sound groups',[],groupsCard());
- return h+moreNote([[1,'custom syllable patterns, exact word lengths, syllable endings, tone and limits on sound combinations'],[2,'rules for how syllables connect']])}
+ return h+moreNote([[1,'custom syllable patterns, exact word lengths, syllable endings, tone and limits on sound combinations'],[2,'rules for how syllables connect']])+spokenCards()}
 function gramPage(){const x=translate('The old king sees my two dogs.')[0];
  return head('Grammar','How sentences are built. Open a rule to change it.')+`<div class="card"><p class="big">${esc(line(x))} ${hear(said(x),'sentence')}</p><p class="mut">The old king sees my two dogs.</p><small>${esc(x.t.map(x=>x.g).join(' · '))}</small></div>`
  +presetBox('One click sets several grammar rules together.',[
@@ -1522,6 +1726,7 @@ function pv(){const l=L(),n=SENT.length,r=translate(SENT[ex%n])[0];
 function save(){try{localStorage.setItem('kronglang',JSON.stringify({langs,cur,cands}))}catch(e){$('page').insertAdjacentHTML('afterbegin','<div class="card warn">This browser can’t save. Export before you leave.</div>')}}
 const ICONS=Object.fromEntries(Object.entries({
  home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+ res:'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
  tr:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
  rw:'M5 19L11 5l6 14M7.5 14h7M19 7v6M16 10h6',
  back:'M4 5h16v11h-9l-5 4v-4H4zM8 9h8M8 12h5',
@@ -1757,7 +1962,7 @@ document.onchange=async e=>{const t=e.target,d=t.dataset;
  if(d.mix)mix[+d.mix]=t.value;
  else if(t.id=='pick'){cur=+t.value;sel='';last=null;txtOut='';bw={en:'',expr:'',how:'join',rep:'none',msg:''}}
  else if(t.id=='name')L().name=t.value.trim()||'Unnamed';
- else if(t.dataset.f){const x=t.dataset.f;change('how common /'+x+'/ is',l=>{l.snd[x]=+t.value;l.profile='custom'},'all')}
+ else if(t.dataset.f){const x=t.dataset.f;change('how common /'+x+'/ is',l=>{l.snd[x]=Math.min(10,Math.max(0.1,+t.value||0.1));l.profile='custom'},'all')}
   else if(t.id=='freqall'){if(t.value)change('how common every sound is',l=>{l.profile='custom';Object.keys(l.snd).forEach(k=>l.snd[k]=+t.value)},'all')}
  else if(d.pos){const x=d.of;change('where /'+x+'/ may appear',l=>{l.pos[x]={s:1,m:1,e:1,...l.pos[x],[d.pos]:+t.value}},'all')}
  else if(['ban','allow','allowCoda','banOnset','banCoda','codaList','vpairs'].includes(t.id))change({ban:'banned sequences',allow:'extra start clusters',allowCoda:'extra end clusters',banOnset:'banned start clusters',banCoda:'banned end clusters',codaList:'syllable endings',vpairs:'allowed vowel pairs'}[t.id],l=>{l[t.id]=t.value},'all');
